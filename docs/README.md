@@ -1,0 +1,11 @@
+# Documentación
+
+| Carpeta o fichero | Contenido |
+|---|---|
+| [`hito1/`](hito1) | Lean Canvas |
+| [`hito2/`](hito2) | Requisitos, casos de uso, usabilidad, stack y arquitectura |
+| [`hito3/`](hito3) | Desglose de tareas, planificación (Gantt) y sprints |
+| [`diseno/`](diseno) | Guía de estilo, esquema web y logos |
+| [`modelo_er_raizsocial.md`](modelo_er_raizsocial.md) | Modelo entidad-relación y diccionario de datos |
+
+El Product Backlog está en la raíz del repositorio: [`BACKLOG.md`](../BACKLOG.md).

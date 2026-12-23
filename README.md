@@ -82,55 +82,66 @@ Es el Trabajo de Fin de Grado (TFG) de Desarrollo Web de un equipo de tres perso
 
 ## 🚀 Puesta en marcha
 
+> El entorno con Docker Compose (T04) y la SPA de `frontend/` (T05) aún no están en el repositorio. De momento se arranca solo el backend.
+
 ### Requisitos
-- [Docker](https://docs.docker.com/get-docker/) y Docker Compose
 - Git
+- PHP 8.4 y Composer
+- Node.js 22
 
 ### Instalación
 
 ```bash
-# 1. Clonar el repositorio
-git clone https://github.com/<organizacion>/raizsocial.git
-cd raizsocial
+# 1. Clonar el repositorio y pasar a la rama de desarrollo
+git clone https://github.com/1ackk/raiz-social.git
+cd raiz-social
+git switch develop
 
-# 2. Variables de entorno
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
+# 2. Instalar el backend (dependencias, .env, clave, migraciones y compilación)
+cd backend
+composer setup
 
-# 3. Levantar los servicios
-docker compose up -d --build
-
-# 4. Migraciones y datos de ejemplo
-docker compose exec backend php artisan key:generate
-docker compose exec backend php artisan migrate --seed
+# 3. Arrancarlo en http://localhost:8000
+composer dev
 ```
-
-| Servicio | URL |
-|---|---|
-| Frontend | http://localhost:5173 |
-| API | http://localhost:8000/api |
-
-> ⚠️ Ajusta rutas, puertos y nombres de servicio a tu `docker-compose.yml` real.
 
 ## 🧪 Tests
 
 ```bash
-# Backend
-docker compose exec backend ./vendor/bin/pest
-
-# Frontend
-docker compose exec frontend npm test
+cd backend
+php artisan test      # solo los tests
+composer ci:check     # todo lo que comprueba GitHub en cada PR
 ```
 
 ## 📁 Estructura del repositorio
 
 ```
-raizsocial/
-├── backend/            # API Laravel
-├── frontend/           # SPA React + Vite
-├── docker-compose.yml
+raiz-social/
+├── backend/      # Laravel
+├── frontend/     # SPA React + Vite (pendiente, T05)
+├── docs/         # Documentación de los hitos, diseño y modelo de datos
+├── .github/      # Tests automáticos y plantilla de PR
+├── BACKLOG.md    # Product Backlog
 └── README.md
 ```
+
+## 🌿 Ramas
+
+| Rama | Para qué | Sale de | Se fusiona en |
+|---|---|---|---|
+| `main` | Versión estable, la que se entrega. Protegida | — | — |
+| `develop` | Trabajo integrado del sprint | `main` | `main`, al cerrar el sprint |
+| `feature/T15-api-registro` | Una tarea | `develop` | `develop` |
+| `hotfix/descripcion` | Arreglo urgente de lo entregado | `main` | `main` y `develop` |
+
+```bash
+git switch develop && git pull
+git switch -c feature/T15-api-registro
+# ...commits...
+git push -u origin feature/T15-api-registro
+```
+
+Después se abre un pull request hacia `develop` y lo revisa otra persona del equipo.
 
 ## 👥 Equipo
 
