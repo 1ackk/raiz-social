@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * PROVISIONAL: solo tiene los campos que necesita el registro. La completa T11.
+     * PROVISIONAL: solo tiene los campos que necesitan el registro y el login. La completa T11.
      */
     public function up(): void
     {
@@ -21,6 +21,8 @@ return new class extends Migration
             $table->foreignId('municipio_id')->constrained('municipios')->restrictOnDelete();
             $table->string('rol', 20)->default('usuario');
             $table->timestamp('privacidad_aceptada_at');
+            // Con fecha, la cuenta está suspendida por un moderador (HU-13)
+            $table->timestamp('suspendido_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

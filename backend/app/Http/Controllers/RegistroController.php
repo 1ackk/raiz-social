@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\RegistroRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Models\User;
+use App\Support\Sesion;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class RegistroController extends Controller
@@ -27,12 +27,7 @@ class RegistroController extends Controller
             throw ValidationException::withMessages(['email' => $request->messages()['email.unique']]);
         }
 
-        Auth::guard('web')->login($usuario);
-
-        // Solo hay sesión si la petición viene de la SPA
-        if ($request->hasSession()) {
-            $request->session()->regenerate();
-        }
+        Sesion::iniciar($request, $usuario);
 
         return (new UsuarioResource($usuario))->response()->setStatusCode(201);
     }

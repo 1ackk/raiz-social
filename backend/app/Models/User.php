@@ -22,6 +22,7 @@ use Illuminate\Notifications\Notifiable;
  * @property int $municipio_id
  * @property string $rol
  * @property CarbonInterface $privacidad_aceptada_at
+ * @property CarbonInterface|null $suspendido_at
  * @property string|null $remember_token
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
@@ -55,7 +56,13 @@ class User extends Authenticatable
             'password' => 'hashed',
             'fecha_nacimiento' => 'date',
             'privacidad_aceptada_at' => 'datetime',
+            'suspendido_at' => 'datetime',
         ];
+    }
+
+    public function estaSuspendido(): bool
+    {
+        return $this->suspendido_at !== null;
     }
 
     /**

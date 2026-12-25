@@ -3,7 +3,9 @@
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MunicipioController;
 use App\Http\Controllers\RegistroController;
+use App\Http\Controllers\SesionController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Middleware\ComprobarCuentaActiva;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
@@ -13,8 +15,11 @@ Route::get('/health', HealthController::class)
     ->name('health');
 
 Route::post('/registro', [RegistroController::class, 'store'])->name('registro');
+Route::post('/login', [SesionController::class, 'store'])->name('login');
 Route::get('/municipios', [MunicipioController::class, 'index'])->name('municipios.index');
 
-Route::middleware('auth:sanctum')->group(function () {
+// Rutas privadas: con sesión y con la cuenta activa
+Route::middleware(['auth:sanctum', ComprobarCuentaActiva::class])->group(function () {
+    Route::post('/logout', [SesionController::class, 'destroy'])->name('logout');
     Route::get('/usuario', [UsuarioController::class, 'show'])->name('usuario.show');
 });
