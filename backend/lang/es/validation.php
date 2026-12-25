@@ -49,10 +49,13 @@ return [
     'attributes' => [
         'acepta_privacidad' => 'la política de privacidad',
         'buscar' => 'búsqueda',
+        'descripcion' => 'descripción',
         'email' => 'correo electrónico',
         'fecha_nacimiento' => 'fecha de nacimiento',
+        'fotos.*' => 'foto',
         'municipio_id' => 'municipio',
         'nombre' => 'nombre',
         'password' => 'contraseña',
+        'tipo_planta_id' => 'tipo de planta',
     ],
 ];

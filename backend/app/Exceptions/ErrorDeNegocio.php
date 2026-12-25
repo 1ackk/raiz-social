@@ -29,6 +29,11 @@ class ErrorDeNegocio extends RuntimeException
         return new self('cuenta_suspendida', 'Un moderador ha suspendido tu cuenta.', 403);
     }
 
+    public static function listingNoActivo(): self
+    {
+        return new self('listing_no_activo', 'Este listing ya no está activo.');
+    }
+
     /**
      * Es una respuesta normal, no un fallo: no se guarda en el log.
      */

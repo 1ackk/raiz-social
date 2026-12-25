@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
+use App\Support\Texto;
 use Database\Factories\MunicipioFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -26,7 +26,7 @@ class Municipio extends Model
      */
     public static function normalizar(string $texto): string
     {
-        return Str::of($texto)->ascii()->lower()->replaceMatches('/[^a-z0-9]+/', ' ')->trim()->toString();
+        return Texto::normalizar($texto);
     }
 
     /**

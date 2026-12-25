@@ -89,6 +89,13 @@ Es el Trabajo de Fin de Grado (TFG) de Desarrollo Web de un equipo de tres perso
 - PHP 8.4 (con `pdo_mysql` y `pdo_sqlite`) y Composer
 - Docker, para MySQL
 
+Las fotos pueden pesar 5 MB, pero PHP solo acepta 2 MB por defecto. Pon estos valores en tu `php.ini` (`php --ini` dice dónde está):
+
+```ini
+upload_max_filesize = 5M
+post_max_size = 30M
+```
+
 ### Instalación
 
 ```bash
@@ -102,11 +109,12 @@ docker run -d --name raizsocial-mysql -p 3306:3306 \
   -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=raiz_social \
   -e MYSQL_USER=raiz_social -e MYSQL_PASSWORD=raiz_social mysql:8.4
 
-# 3. Instalar la API (dependencias, .env, clave y migraciones)
+# 3. Instalar la API (dependencias, .env, clave, migraciones y enlace a las fotos)
 cd backend
 composer setup
 
-# 4. Cargar los municipios (de momento, solo los de la Región de Murcia)
+# 4. Cargar los datos de referencia: municipios (de momento, solo los de la Región
+#    de Murcia), tipos de planta y especies invasoras
 php artisan db:seed
 
 # 5. Arrancarla en http://localhost:8000
@@ -117,7 +125,9 @@ Para comprobar que funciona, <http://localhost:8000/api/health> debe responder `
 
 > Si ya tenías un `backend/.env` anterior, bórralo antes de `composer setup`: usaba SQLite y le faltan las variables de la SPA.
 
-> Las tablas de usuarios y municipios son provisionales hasta T11 y T13. Cuando cambien, se rehace la base de datos con `php artisan migrate:fresh --seed`, que **borra todos los datos locales**.
+> Si ya tenías la API instalada, ejecuta una vez `php artisan storage:link` para que se vean las fotos.
+
+> Las tablas de la base de datos son provisionales hasta T11 y T13. Cuando cambien, se rehace la base de datos con `php artisan migrate:fresh --seed`, que **borra todos los datos locales**.
 
 ## 🧪 Tests
 
