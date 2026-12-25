@@ -147,6 +147,7 @@ Todas llevan delante `/api`. **Acceso:** «pública» (también visitantes), «s
 | `POST /propuestas/{id}/aceptar` | Aceptar | Sesión | HU-07 | T30 |
 | `POST /propuestas/{id}/rechazar` | Rechazar | Sesión | HU-07 | T30 |
 | `POST /propuestas/{id}/completar` | Confirmar que se ha hecho | Sesión | HU-08 | T33 |
+| `POST /propuestas/{id}/cancelar` | Cancelar un intercambio aceptado | Sesión | HU-08 | T33 |
 | `POST /propuestas/{id}/valoracion` | Valorar a la otra persona | Sesión | HU-09 | T35 |
 | `GET /usuarios/{id}` | Perfil de un usuario | Sesión | HU-11 | T32 |
 | `GET /usuarios/{id}/plantas` | Su jardín | Sesión | HU-11 | T32 |
@@ -411,6 +412,7 @@ stateDiagram-v2
     pendiente --> aceptada: acepta el propietario
     pendiente --> rechazada: rechaza, acepta otra o retira el listing
     aceptada --> completada: confirman las dos partes
+    aceptada --> cancelada: cancela una de las partes
 ```
 
 ### La propuesta
@@ -443,13 +445,16 @@ stateDiagram-v2
     "mensajes_no_leidos": 0,
     "created_at": "2027-01-16T10:00:00.000000Z",
     "aceptada_at": "2027-01-16T12:00:00.000000Z",
-    "completada_at": null
+    "completada_at": null,
+    "cancelada_at": null,
+    "cancelada_por_id": null
   }
 }
 ```
 
 - `ofrece.origen` es `planta` (de «Mi jardín») o `listing`, y `ofrece.id` es el de esa planta o ese listing.
 - `confirmaciones` dice quién ha pulsado «Marcar como completado». Ahí se ve si falta la otra parte.
+- `cancelada_por_id` es el `id` del usuario que canceló, o `null`.
 - `puede_valorar` es `true` si está completada y aún no he valorado.
 - `mensajes_no_leidos` vale `0` hasta que exista HU-14.
 
@@ -496,7 +501,7 @@ Lista paginada de mis propuestas, de la más reciente a la más antigua.
 | Parámetro | Valores |
 |---|---|
 | `bandeja` | `recibidas` (sobre mis listings) o `enviadas`. Sin él, todas |
-| `estado` | `pendiente`, `aceptada`, `rechazada` o `completada` |
+| `estado` | `pendiente`, `aceptada`, `rechazada`, `completada` o `cancelada` |
 
 ### `GET /propuestas/{id}`
 
@@ -520,6 +525,21 @@ Sin cuerpo. Cualquiera de las dos partes. **`200`**: la propuesta actualizada.
 
 - Con la primera confirmación sigue `aceptada` y cambia `confirmaciones`. Repetirla no tiene efecto.
 - Con la segunda pasa a `completada`, y sus listings, a `completado`.
+
+| Error | Cuándo |
+|---|---|
+| `403` | No soy una de las dos partes |
+| `409` + `propuesta_no_aceptada` | La propuesta no está `aceptada` |
+
+### `POST /propuestas/{id}/cancelar`
+
+Sin cuerpo. Cualquiera de las dos partes, por ejemplo si la otra no se presenta. Se puede mientras no hayan confirmado las dos, aunque ya lo haya hecho una. **`200`**: la propuesta, ya `cancelada`.
+
+- Los listings que estaban `reservado` por ella vuelven a `activo` y aparecen de nuevo en las búsquedas.
+- Las propuestas que se rechazaron al aceptarla siguen `rechazada`, pero esas personas pueden volver a proponer.
+- Se avisa a la otra parte. Un intercambio cancelado no se puede valorar ni cuenta para la reputación.
+
+No se puede deshacer, así que la SPA pide confirmación antes.
 
 | Error | Cuándo |
 |---|---|
@@ -622,6 +642,7 @@ Lista paginada, de la más reciente a la más antigua. `meta` lleva además `no_
 | `propuesta_aceptada`, `propuesta_rechazada` | Quien propuso |
 | `intercambio_confirmado` | La parte que falta por confirmar |
 | `intercambio_completado` | La parte que confirmó primero |
+| `intercambio_cancelado` | La parte que no ha cancelado |
 | `recordatorio_confirmacion` | La parte que falta, a los 3 días |
 | `reporte_resuelto` | Quien envió el reporte |
 | `aviso_moderacion` | El usuario avisado por un moderador |
@@ -838,8 +859,7 @@ El backlog no concreta estos puntos. Así quedan en el contrato, y se pueden cam
 7. **Los listings de un usuario suspendido no aparecen** en `GET /listings`, y su detalle da `404`.
 8. **No se puede editar un listing**, solo retirarlo: HU-03 no lo pide.
 9. **Tras un rechazo se puede volver a proponer.** HU-06 solo impide tener dos pendientes a la vez.
-
-**Por decidir:** el backlog no prevé cancelar un intercambio aceptado. Si una de las partes no se presenta, el listing se queda `reservado` para siempre. Se resolvería con una ruta `POST /propuestas/{id}/cancelar` y el estado `cancelada`.
+10. **Cualquiera de las dos partes puede cancelar** un intercambio aceptado (añadido a HU-08). Sin esto, si alguien no se presenta, el listing se quedaría `reservado` para siempre.
 
 ## 15. Diferencias con el modelo E-R
 
@@ -851,6 +871,6 @@ El [modelo E-R](modelo_er_raizsocial.md) incluye funciones que el backlog deja f
 | Tablas nuevas | Municipios, tipos de planta, especies invasoras, reportes y notificaciones |
 | `Post` | Equivale al listing: `oferta_intercambio` es `ofrezco`, y `solicitud_intercambio`, `busco`. Añadir especie en texto, formato, tipo de planta y fotos (varias), y el estado `retirado` |
 | `Ejemplar_Planta` | Equivale a la planta de «Mi jardín». Añadir `nombre` y la especie en texto. `estado_enraizamiento` y `cantidad` no se usan |
-| `Intercambio` | Equivale a la propuesta. Guardar qué se ofrece: una planta o un listing |
+| `Intercambio` | Equivale a la propuesta. Guardar qué se ofrece: una planta o un listing. El estado `cancelado` ya está; añadir la fecha y quién canceló |
 | `UNIQUE (id_post, id_usuario_emisor)` | Impide volver a proponer tras un rechazo. Hay que quitarla y comprobar en la API que no haya otra pendiente |
 | `Mensaje` | Añadir la marca de retirado por moderación |

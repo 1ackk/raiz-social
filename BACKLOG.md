@@ -144,6 +144,7 @@
 - **Dado que** una propuesta está «aceptada» y soy una de sus partes, **cuando** pulso «Marcar como completado», **entonces** se registra mi confirmación y se indica que falta la de la otra parte.
 - **Dado que** las dos partes han confirmado, **cuando** se registra la segunda confirmación, **entonces** la propuesta pasa a «completada» y los listings implicados se cierran.
 - **Dado que** la propuesta ya no está «aceptada», **cuando** intento completarla, **entonces** el sistema lo informa y no lo permite.
+- **Dado que** una propuesta está «aceptada», soy una de sus partes y no hemos confirmado las dos, **cuando** la cancelo, **entonces** pasa a «cancelada», los listings reservados vuelven a estar activos y se avisa a la otra parte.
 
 **Prioridad:** Must · **Puntos:** 3 · **Origen:** CU-10
 
