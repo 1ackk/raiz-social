@@ -46,7 +46,7 @@ Es el Trabajo de Fin de Grado (TFG) de Desarrollo Web de un equipo de tres perso
 ### Intercambio
 - Anuncios **"ofrezco / busco"**
 - Filtros por ubicación y tipo de planta
-- Propuestas de intercambio con estados: `pendiente` → `aceptada` / `rechazada` → `completada`
+- Propuestas de intercambio con estados: `pendiente` → `aceptada` / `rechazada` → `completada` / `cancelada`
 - Valoraciones mutuas al completar
 
 ### Administración
