@@ -135,11 +135,19 @@ Para comprobar que funciona, <http://localhost:8000/api/health> debe responder `
 
 ```bash
 cd backend
-php artisan test      # solo los tests
-composer ci:check     # todo lo que comprueba GitHub en cada PR
+php artisan test             # solo los tests
+php artisan test --parallel  # lo mismo, repartido entre los núcleos del procesador
+composer ci:check            # formato (Pint), tipos (PHPStan) y tests (Pest)
 ```
 
-En local los tests usan SQLite en memoria, así que no necesitan MySQL ni tocan tus datos. En GitHub se ejecutan contra MySQL 8.4.
+En local los tests usan SQLite en memoria, así que no necesitan MySQL ni tocan tus datos.
+
+En cada PR y en cada cambio de `develop` y `main`, GitHub ejecuta lo mismo contra MySQL 8.4 y además exige:
+
+- que ninguna dependencia tenga vulnerabilidades conocidas (`composer audit`);
+- que los tests cubran al menos el 90 % del código de `app/`.
+
+Si un PR no toca `backend/` ni `.github/workflows/`, se salta los tests de la API. Al añadir una ruta pública hay que apuntarla en `tests/Feature/SeguridadTest.php`: si no, el test falla.
 
 ## 📁 Estructura del repositorio
 

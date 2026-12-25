@@ -10,50 +10,103 @@ on:
 permissions:
   contents: read
 
+# Un commit nuevo en un PR cancela la comprobación del anterior. En main y develop terminan todas
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 jobs:
+  # La regla que protege main exige este nombre: si cambia, no se puede fusionar nada
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     defaults:
       run:
         working-directory: backend
 
     # Los tests se ejecutan contra MySQL, como la aplicación
-    services:
-      mysql:
-        image: mysql:8.4
-        env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: raiz_social
-          MYSQL_USER: raiz_social
-          MYSQL_PASSWORD: raiz_social
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=20
-
     env:
       DB_CONNECTION: mysql
       DB_DATABASE: raiz_social
 
     steps:
-      - name: Checkout code
+      - name: Descargar el código
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
 
-      - name: Setup PHP
+      # Un PR que solo toca documentación o frontend no necesita los tests de la API.
+      # En un PR, HEAD es la fusión con la rama de destino y HEAD^1 es esa rama
+      - name: Ver si cambia la API
+        id: cambios
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- . ../.github/workflows; then
+            echo 'api=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'api=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      # En segundo plano y en memoria: arranca mientras se instala y se revisa lo demás
+      - name: Arrancar MySQL
+        if: steps.cambios.outputs.api == 'true'
+        run: |
+          docker run -d --name mysql -p 3306:3306 --tmpfs /var/lib/mysql \
+            -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=raiz_social \
+            -e MYSQL_USER=raiz_social -e MYSQL_PASSWORD=raiz_social \
+            mysql:8.4 --skip-log-bin > /tmp/mysql.log 2>&1 &
+
+      - name: Preparar PHP
+        if: steps.cambios.outputs.api == 'true'
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.4'
           tools: composer:v2
-          coverage: none
+          coverage: pcov
 
-      - name: Setup Application
-        run: composer setup
+      - name: Recuperar la caché de Composer y PHPStan
+        if: steps.cambios.outputs.api == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/composer/files
+            /tmp/phpstan
+          key: api-${{ hashFiles('backend/composer.lock') }}-${{ github.sha }}
+          restore-keys: |
+            api-${{ hashFiles('backend/composer.lock') }}-
+            api-
 
-      - name: Run CI Checks
-        run: composer ci:check
+      - name: Instalar las dependencias
+        if: steps.cambios.outputs.api == 'true'
+        run: |
+          composer install --no-interaction --no-progress
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Buscar vulnerabilidades conocidas en las dependencias
+        if: steps.cambios.outputs.api == 'true'
+        run: composer audit --locked --abandoned=report
+
+      - name: Formato (Pint)
+        if: steps.cambios.outputs.api == 'true'
+        run: composer lint:check
+
+      - name: Tipos (PHPStan)
+        if: steps.cambios.outputs.api == 'true'
+        run: composer types:check
+
+      - name: Esperar a MySQL
+        if: steps.cambios.outputs.api == 'true'
+        run: |
+          for _ in $(seq 120); do
+            docker exec mysql mysqladmin ping -h 127.0.0.1 -uroot -proot --silent > /dev/null 2>&1 && exit 0
+            sleep 0.5
+          done
+          cat /tmp/mysql.log
+          docker logs mysql
+          exit 1
+
+      - name: Tests (Pest) con un 90 % de cobertura como mínimo
+        if: steps.cambios.outputs.api == 'true'
+        run: vendor/bin/pest --coverage --min=90
