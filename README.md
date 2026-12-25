@@ -82,12 +82,12 @@ Es el Trabajo de Fin de Grado (TFG) de Desarrollo Web de un equipo de tres perso
 
 ## 🚀 Puesta en marcha
 
-> El entorno con Docker Compose (T04) y la SPA de `frontend/` (T05) aún no están en el repositorio. De momento se arranca solo el backend.
+> El entorno con Docker Compose (T04) y la SPA de `frontend/` (T05) aún no están en el repositorio. De momento se arranca solo la API, con MySQL en un contenedor.
 
 ### Requisitos
 - Git
-- PHP 8.4 y Composer
-- Node.js 22
+- PHP 8.4 (con `pdo_mysql` y `pdo_sqlite`) y Composer
+- Docker, para MySQL
 
 ### Instalación
 
@@ -97,13 +97,22 @@ git clone https://github.com/1ackk/raiz-social.git
 cd raiz-social
 git switch develop
 
-# 2. Instalar el backend (dependencias, .env, clave, migraciones y compilación)
+# 2. Arrancar MySQL con las credenciales de backend/.env.example (tarda unos segundos)
+docker run -d --name raizsocial-mysql -p 3306:3306 \
+  -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=raiz_social \
+  -e MYSQL_USER=raiz_social -e MYSQL_PASSWORD=raiz_social mysql:8.4
+
+# 3. Instalar la API (dependencias, .env, clave y migraciones)
 cd backend
 composer setup
 
-# 3. Arrancarlo en http://localhost:8000
+# 4. Arrancarla en http://localhost:8000
 composer dev
 ```
+
+Para comprobar que funciona, <http://localhost:8000/api/health> debe responder `{"status":"ok","database":"ok"}`.
+
+> Si ya tenías un `backend/.env` anterior, bórralo antes de `composer setup`: usaba SQLite y le faltan las variables de la SPA.
 
 ## 🧪 Tests
 
@@ -113,11 +122,13 @@ php artisan test      # solo los tests
 composer ci:check     # todo lo que comprueba GitHub en cada PR
 ```
 
+En local los tests usan SQLite en memoria, así que no necesitan MySQL ni tocan tus datos. En GitHub se ejecutan contra MySQL 8.4.
+
 ## 📁 Estructura del repositorio
 
 ```
 raiz-social/
-├── backend/      # Laravel
+├── backend/      # API REST con Laravel
 ├── frontend/     # SPA React + Vite (pendiente, T05)
 ├── docs/         # Documentación de los hitos, diseño y modelo de datos
 ├── .github/      # Tests automáticos y plantilla de PR
