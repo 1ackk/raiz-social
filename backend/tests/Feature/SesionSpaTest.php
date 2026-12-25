@@ -1,17 +1,27 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\Route;
 
 test('sin sesión responde 401 en JSON aunque falte la cabecera Accept', function () {
     $this->get('/api/usuario')
         ->assertUnauthorized()
-        ->assertJsonStructure(['message']);
+        ->assertExactJson(['message' => 'Tienes que iniciar sesión.']);
 });
 
 test('una ruta que no existe responde 404 en JSON', function () {
     $this->get('/api/no-existe')
         ->assertNotFound()
-        ->assertJsonStructure(['message']);
+        ->assertJsonPath('message', 'No existe o ya no está disponible.');
+});
+
+test('un 403 responde en español y respeta el mensaje propio', function () {
+    Route::get('/api/prueba-403', fn () => throw new AuthorizationException);
+    Route::get('/api/prueba-403-propio', fn () => abort(403, 'Este listing no es tuyo.'));
+
+    $this->getJson('/api/prueba-403')->assertForbidden()->assertJsonPath('message', 'No tienes permiso para hacer esto.');
+    $this->getJson('/api/prueba-403-propio')->assertForbidden()->assertJsonPath('message', 'Este listing no es tuyo.');
 });
 
 test('con sesión devuelve el usuario sin datos sensibles', function () {
@@ -21,7 +31,23 @@ test('con sesión devuelve el usuario sin datos sensibles', function () {
         ->withHeader('Origin', 'http://localhost:5173')
         ->getJson('/api/usuario')
         ->assertOk()
-        ->assertExactJson(['data' => ['id' => $usuario->id, 'email' => $usuario->email]]);
+        ->assertExactJson(['data' => [
+            'id' => $usuario->id,
+            'nombre' => $usuario->nombre,
+            'email' => $usuario->email,
+            'fecha_nacimiento' => $usuario->fecha_nacimiento->toDateString(),
+            'rol' => 'usuario',
+            'foto_url' => null,
+            'descripcion' => null,
+            'municipio' => [
+                'id' => $usuario->municipio->id,
+                'nombre' => $usuario->municipio->nombre,
+                'provincia' => $usuario->municipio->provincia,
+            ],
+            'reputacion' => ['media' => null, 'intercambios_completados' => 0],
+            'notificaciones_no_leidas' => 0,
+            'created_at' => $usuario->created_at->toJSON(),
+        ]]);
 });
 
 test('la SPA obtiene la cookie CSRF', function () {

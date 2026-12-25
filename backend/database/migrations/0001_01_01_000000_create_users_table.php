@@ -7,16 +7,20 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * PROVISIONAL: solo tiene los campos que necesita el registro. La completa T11.
      */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('nombre', 60);
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->date('fecha_nacimiento');
+            $table->foreignId('municipio_id')->constrained('municipios')->restrictOnDelete();
+            $table->string('rol', 20)->default('usuario');
+            $table->timestamp('privacidad_aceptada_at');
             $table->rememberToken();
             $table->timestamps();
         });

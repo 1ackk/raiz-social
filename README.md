@@ -106,13 +106,18 @@ docker run -d --name raizsocial-mysql -p 3306:3306 \
 cd backend
 composer setup
 
-# 4. Arrancarla en http://localhost:8000
+# 4. Cargar los municipios (de momento, solo los de la Región de Murcia)
+php artisan db:seed
+
+# 5. Arrancarla en http://localhost:8000
 composer dev
 ```
 
 Para comprobar que funciona, <http://localhost:8000/api/health> debe responder `{"status":"ok","database":"ok"}`.
 
 > Si ya tenías un `backend/.env` anterior, bórralo antes de `composer setup`: usaba SQLite y le faltan las variables de la SPA.
+
+> Las tablas de usuarios y municipios son provisionales hasta T11 y T13. Cuando cambien, se rehace la base de datos con `php artisan migrate:fresh --seed`, que **borra todos los datos locales**.
 
 ## 🧪 Tests
 
