@@ -9,13 +9,13 @@ use App\Http\Requests\FiltrarMisListingsRequest;
 use App\Http\Requests\PublicarListingRequest;
 use App\Http\Resources\ListingResource;
 use App\Models\Listing;
+use App\Support\Foto;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
-use RuntimeException;
 use Throwable;
 
 class ListingController extends Controller
@@ -56,9 +56,8 @@ class ListingController extends Controller
 
         try {
             /** @var UploadedFile $foto */
-            foreach ($request->validated('fotos') as $foto) {
-                $rutas[] = $foto->store('listings', 'public')
-                    ?: throw new RuntimeException('No se ha podido guardar la foto de un listing.');
+            foreach ($request->validated('fotos') as $i => $foto) {
+                $rutas[] = Foto::guardar($foto, 'listings', "fotos.{$i}");
             }
 
             $listing = DB::transaction(function () use ($request, $rutas) {
