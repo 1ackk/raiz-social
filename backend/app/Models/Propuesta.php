@@ -20,12 +20,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property EstadoPropuesta $estado
  * @property CarbonInterface|null $created_at
  * @property-read Listing $listing
+ * @property-read User $proponente
+ * @property-read Planta|null $plantaOfrecida
+ * @property-read Listing|null $listingOfrecido
  */
 #[Fillable(['planta_ofrecida_id', 'listing_ofrecido_id', 'mensaje'])]
 class Propuesta extends Model
 {
     /** @use HasFactory<PropuestaFactory> */
     use HasFactory;
+
+    /**
+     * Lo que muestra PropuestaResource, para cargarlo de una vez.
+     */
+    public const array RELACIONES = [
+        'listing.fotos', 'listing.usuario', 'proponente', 'plantaOfrecida', 'listingOfrecido.fotos',
+    ];
 
     /**
      * Valores iniciales, para tenerlos también en el modelo recién creado.
@@ -52,5 +62,31 @@ class Propuesta extends Model
     public function listing(): BelongsTo
     {
         return $this->belongsTo(Listing::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function proponente(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'proponente_id');
+    }
+
+    /**
+     * Aunque la haya borrado después de «Mi jardín».
+     *
+     * @return BelongsTo<Planta, $this>
+     */
+    public function plantaOfrecida(): BelongsTo
+    {
+        return $this->belongsTo(Planta::class, 'planta_ofrecida_id')->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<Listing, $this>
+     */
+    public function listingOfrecido(): BelongsTo
+    {
+        return $this->belongsTo(Listing::class, 'listing_ofrecido_id');
     }
 }

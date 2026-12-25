@@ -31,4 +31,18 @@ class ListingPolicy
             ? Response::allow()
             : Response::deny('Este listing no es tuyo.');
     }
+
+    /**
+     * Si está disponible se comprueba al crear la propuesta, porque da 409.
+     */
+    public function proponer(User $usuario, Listing $listing): Response
+    {
+        if ($listing->usuario->estaSuspendido()) {
+            return Response::denyAsNotFound();
+        }
+
+        return $usuario->id === $listing->user_id
+            ? Response::deny('No puedes proponerte un intercambio a ti mismo.')
+            : Response::allow();
+    }
 }

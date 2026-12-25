@@ -11,10 +11,14 @@ use RuntimeException;
  */
 class ErrorDeNegocio extends RuntimeException
 {
+    /**
+     * @param  array<string, mixed>  $datos  campos que se añaden a la respuesta
+     */
     public function __construct(
         public readonly string $codigo,
         string $mensaje,
         public readonly int $estado = 409,
+        public readonly array $datos = [],
     ) {
         parent::__construct($mensaje);
     }
@@ -34,6 +38,20 @@ class ErrorDeNegocio extends RuntimeException
         return new self('listing_no_activo', 'Este listing ya no está activo.');
     }
 
+    public static function listingNoDisponible(): self
+    {
+        return new self('listing_no_disponible', 'Este listing ya no está disponible.');
+    }
+
+    public static function propuestaDuplicada(int $propuestaId): self
+    {
+        return new self(
+            'propuesta_duplicada',
+            'Ya tienes una propuesta pendiente para este listing.',
+            datos: ['propuesta_id' => $propuestaId],
+        );
+    }
+
     /**
      * Es una respuesta normal, no un fallo: no se guarda en el log.
      */
@@ -44,6 +62,9 @@ class ErrorDeNegocio extends RuntimeException
 
     public function render(): JsonResponse
     {
-        return response()->json(['message' => $this->getMessage(), 'codigo' => $this->codigo], $this->estado);
+        return response()->json(
+            ['message' => $this->getMessage(), 'codigo' => $this->codigo, ...$this->datos],
+            $this->estado,
+        );
     }
 }
