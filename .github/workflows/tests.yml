@@ -25,10 +25,13 @@ jobs:
       run:
         working-directory: backend
 
-    # Los tests se ejecutan contra MySQL, como la aplicación
+    # Los tests se ejecutan contra MySQL, como la aplicación. Con root porque en
+    # paralelo cada proceso crea su propia base de datos
     env:
       DB_CONNECTION: mysql
       DB_DATABASE: raiz_social
+      DB_USERNAME: root
+      DB_PASSWORD: root
 
     steps:
       - name: Descargar el código
@@ -54,7 +57,6 @@ jobs:
         run: |
           docker run -d --name mysql -p 3306:3306 --tmpfs /var/lib/mysql \
             -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=raiz_social \
-            -e MYSQL_USER=raiz_social -e MYSQL_PASSWORD=raiz_social \
             mysql:8.4 --skip-log-bin > /tmp/mysql.log 2>&1 &
 
       - name: Preparar PHP
@@ -64,18 +66,6 @@ jobs:
           php-version: '8.4'
           tools: composer:v2
           coverage: pcov
-
-      - name: Recuperar la caché de Composer y PHPStan
-        if: steps.cambios.outputs.api == 'true'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cache/composer/files
-            /tmp/phpstan
-          key: api-${{ hashFiles('backend/composer.lock') }}-${{ github.sha }}
-          restore-keys: |
-            api-${{ hashFiles('backend/composer.lock') }}-
-            api-
 
       - name: Instalar las dependencias
         if: steps.cambios.outputs.api == 'true'
@@ -109,4 +99,4 @@ jobs:
 
       - name: Tests (Pest) con un 90 % de cobertura como mínimo
         if: steps.cambios.outputs.api == 'true'
-        run: vendor/bin/pest --coverage --min=90
+        run: vendor/bin/pest --parallel --coverage --min=90
