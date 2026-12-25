@@ -45,7 +45,7 @@ Usad siempre `localhost` en las dos, no `127.0.0.1`: si no coinciden, el navegad
 
 ### Fotos
 
-JPG, PNG o WebP de **5 MB** como máximo cada una. Laravel no lee ficheros en un `PATCH`, así que para editar con foto se envía un `POST` con el campo `_method=PATCH`.
+JPG, PNG o WebP de **5 MB** y 50 megapíxeles como máximo cada una. El servidor las guarda en WebP, con 2000 píxeles de lado como máximo y **sin metadatos** (ubicación GPS, fecha, modelo de móvil…). Laravel no lee ficheros en un `PATCH`, así que para editar con foto se envía un `POST` con el campo `_method=PATCH`.
 
 ### Listas paginadas
 

@@ -27,14 +27,14 @@ beforeEach(function () {
     ];
 });
 
-function foto(int $kilobytes = 100, string $tipo = 'image/jpeg'): UploadedFile
+function foto(int $kilobytes = 100): UploadedFile
 {
-    return UploadedFile::fake()->create('foto.jpg', $kilobytes, $tipo);
+    return UploadedFile::fake()->image('foto.jpg')->size($kilobytes);
 }
 
 test('publica un listing con sus fotos', function () {
     $respuesta = $this->actingAs($this->usuario)
-        ->postJson('/api/listings', [...$this->datos, 'fotos' => [foto(), foto(5120, 'image/webp')]])
+        ->postJson('/api/listings', [...$this->datos, 'fotos' => [foto(), foto(5120)]])
         ->assertCreated();
 
     $listing = Listing::sole();
@@ -107,9 +107,21 @@ test('rechaza las fotos no válidas y dice cuál es', function (Closure $fotos, 
     expect(Storage::disk('public')->allFiles())->toBe([]);
 })->with([
     'más de 5 MB' => [fn () => [foto(), foto(5121)], 'fotos.1', 'La foto no puede pesar más de 5 MB.'],
-    'otro tipo de fichero' => [fn () => [foto(tipo: 'application/pdf')], 'fotos.0', 'La foto tiene que ser JPG, PNG o WebP.'],
+    'otro tipo de fichero' => [fn () => [UploadedFile::fake()->create('foto.jpg', 100, 'application/pdf')], 'fotos.0', 'La foto tiene que ser JPG, PNG o WebP.'],
     'más de 5 fotos' => [fn () => array_map(fn () => foto(), range(1, 6)), 'fotos', 'Puedes subir 5 fotos como máximo.'],
 ]);
+
+test('si una foto está dañada no guarda ninguna y dice cuál es', function () {
+    $danada = UploadedFile::fake()->create('foto.jpg', 100, 'image/jpeg');
+
+    $this->actingAs($this->usuario)
+        ->postJson('/api/listings', [...$this->datos, 'fotos' => [foto(), $danada]])
+        ->assertUnprocessable()
+        ->assertOnlyJsonValidationErrors(['fotos.1' => 'No se ha podido leer la foto. Prueba con otra.']);
+
+    expect(Listing::count())->toBe(0)
+        ->and(Storage::disk('public')->allFiles())->toBe([]);
+});
 
 test('bloquea las especies invasoras y explica el motivo', function (string $especie) {
     $this->seed(EspecieInvasoraSeeder::class);

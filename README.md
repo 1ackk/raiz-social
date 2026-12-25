@@ -86,7 +86,7 @@ Es el Trabajo de Fin de Grado (TFG) de Desarrollo Web de un equipo de tres perso
 
 ### Requisitos
 - Git
-- PHP 8.4 (con `pdo_mysql` y `pdo_sqlite`) y Composer
+- PHP 8.4 (con `pdo_mysql`, `pdo_sqlite`, `gd` y `exif`) y Composer
 - Docker, para MySQL
 
 Las fotos pueden pesar 5 MB, pero PHP solo acepta 2 MB por defecto. Pon estos valores en tu `php.ini` (`php --ini` dice dónde está):
@@ -95,6 +95,8 @@ Las fotos pueden pesar 5 MB, pero PHP solo acepta 2 MB por defecto. Pon estos va
 upload_max_filesize = 5M
 post_max_size = 30M
 ```
+
+En Windows, quita también el `;` de delante de `extension=gd` y `extension=exif`: hacen falta para limpiar las fotos.
 
 ### Instalación
 
