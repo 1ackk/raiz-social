@@ -3,30 +3,47 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property string $name
+ * @property string $nombre
  * @property string $email
- * @property Carbon|null $email_verified_at
+ * @property CarbonInterface|null $email_verified_at
  * @property string $password
+ * @property CarbonInterface $fecha_nacimiento
+ * @property int $municipio_id
+ * @property string $rol
+ * @property CarbonInterface $privacidad_aceptada_at
+ * @property CarbonInterface|null $suspendido_at
  * @property string|null $remember_token
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property CarbonInterface|null $created_at
+ * @property CarbonInterface|null $updated_at
+ * @property-read Municipio $municipio
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['nombre', 'email', 'password', 'fecha_nacimiento', 'municipio_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /**
+     * Valores iniciales, para tenerlos también en el modelo recién creado.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'rol' => 'usuario',
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -38,6 +55,30 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'fecha_nacimiento' => 'date',
+            'privacidad_aceptada_at' => 'datetime',
+            'suspendido_at' => 'datetime',
         ];
+    }
+
+    public function estaSuspendido(): bool
+    {
+        return $this->suspendido_at !== null;
+    }
+
+    /**
+     * @return BelongsTo<Municipio, $this>
+     */
+    public function municipio(): BelongsTo
+    {
+        return $this->belongsTo(Municipio::class);
+    }
+
+    /**
+     * @return HasMany<Listing, $this>
+     */
+    public function listings(): HasMany
+    {
+        return $this->hasMany(Listing::class);
     }
 }

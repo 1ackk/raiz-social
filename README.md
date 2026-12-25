@@ -46,7 +46,7 @@ Es el Trabajo de Fin de Grado (TFG) de Desarrollo Web de un equipo de tres perso
 ### Intercambio
 - Anuncios **"ofrezco / busco"**
 - Filtros por ubicación y tipo de planta
-- Propuestas de intercambio con estados: `pendiente` → `aceptada` / `rechazada` → `completada`
+- Propuestas de intercambio con estados: `pendiente` → `aceptada` / `rechazada` → `completada` / `cancelada`
 - Valoraciones mutuas al completar
 
 ### Administración
@@ -82,12 +82,21 @@ Es el Trabajo de Fin de Grado (TFG) de Desarrollo Web de un equipo de tres perso
 
 ## 🚀 Puesta en marcha
 
-> El entorno con Docker Compose (T04) y la SPA de `frontend/` (T05) aún no están en el repositorio. De momento se arranca solo el backend.
+> El entorno con Docker Compose (T04) y la SPA de `frontend/` (T05) aún no están en el repositorio. De momento se arranca solo la API, con MySQL en un contenedor.
 
 ### Requisitos
 - Git
-- PHP 8.4 y Composer
-- Node.js 22
+- PHP 8.4 (con `pdo_mysql`, `pdo_sqlite`, `gd` y `exif`) y Composer
+- Docker, para MySQL
+
+Las fotos pueden pesar 5 MB, pero PHP solo acepta 2 MB por defecto. Pon estos valores en tu `php.ini` (`php --ini` dice dónde está):
+
+```ini
+upload_max_filesize = 5M
+post_max_size = 30M
+```
+
+En Windows, quita también el `;` de delante de `extension=gd` y `extension=exif`: hacen falta para limpiar las fotos.
 
 ### Instalación
 
@@ -97,27 +106,54 @@ git clone https://github.com/1ackk/raiz-social.git
 cd raiz-social
 git switch develop
 
-# 2. Instalar el backend (dependencias, .env, clave, migraciones y compilación)
+# 2. Arrancar MySQL con las credenciales de backend/.env.example (tarda unos segundos)
+docker run -d --name raizsocial-mysql -p 3306:3306 \
+  -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=raiz_social \
+  -e MYSQL_USER=raiz_social -e MYSQL_PASSWORD=raiz_social mysql:8.4
+
+# 3. Instalar la API (dependencias, .env, clave, migraciones y enlace a las fotos)
 cd backend
 composer setup
 
-# 3. Arrancarlo en http://localhost:8000
+# 4. Cargar los datos de referencia: municipios (de momento, solo los de la Región
+#    de Murcia), tipos de planta y especies invasoras
+php artisan db:seed
+
+# 5. Arrancarla en http://localhost:8000
 composer dev
 ```
+
+Para comprobar que funciona, <http://localhost:8000/api/health> debe responder `{"status":"ok","database":"ok"}`.
+
+> Si ya tenías un `backend/.env` anterior, bórralo antes de `composer setup`: usaba SQLite y le faltan las variables de la SPA.
+
+> Si ya tenías la API instalada, ejecuta una vez `php artisan storage:link` para que se vean las fotos.
+
+> Las tablas de la base de datos son provisionales hasta T11 y T13. Cuando cambien, se rehace la base de datos con `php artisan migrate:fresh --seed`, que **borra todos los datos locales**.
 
 ## 🧪 Tests
 
 ```bash
 cd backend
-php artisan test      # solo los tests
-composer ci:check     # todo lo que comprueba GitHub en cada PR
+php artisan test             # solo los tests
+php artisan test --parallel  # lo mismo, repartido entre los núcleos del procesador
+composer ci:check            # formato (Pint), tipos (PHPStan) y tests (Pest)
 ```
+
+En local los tests usan SQLite en memoria, así que no necesitan MySQL ni tocan tus datos.
+
+En cada PR y en cada cambio de `develop` y `main`, GitHub ejecuta lo mismo contra MySQL 8.4 y además exige:
+
+- que ninguna dependencia tenga vulnerabilidades conocidas (`composer audit`);
+- que los tests cubran al menos el 90 % del código de `app/`.
+
+Si un PR no toca `backend/` ni `.github/workflows/`, se salta los tests de la API. Al añadir una ruta pública hay que apuntarla en `tests/Feature/SeguridadTest.php`: si no, el test falla.
 
 ## 📁 Estructura del repositorio
 
 ```
 raiz-social/
-├── backend/      # Laravel
+├── backend/      # API REST con Laravel
 ├── frontend/     # SPA React + Vite (pendiente, T05)
 ├── docs/         # Documentación de los hitos, diseño y modelo de datos
 ├── .github/      # Tests automáticos y plantilla de PR
