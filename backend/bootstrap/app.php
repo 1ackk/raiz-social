@@ -1,8 +1,10 @@
 <?php
 
+use App\Support\MensajesDeError;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,4 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // El backend es solo una API: los errores van en JSON aunque falte Accept
         $exceptions->shouldRenderJsonWhen(fn () => true);
+
+        // El contrato pide todos los mensajes en español
+        $exceptions->respond(fn (Response $respuesta) => MensajesDeError::traducir($respuesta));
     })->create();
