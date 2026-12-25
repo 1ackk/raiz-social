@@ -53,9 +53,11 @@ return [
         'email' => 'correo electrónico',
         'fecha_nacimiento' => 'fecha de nacimiento',
         'fotos.*' => 'foto',
+        'listing_ofrecido_id' => 'listing que ofreces',
         'municipio_id' => 'municipio',
         'nombre' => 'nombre',
         'password' => 'contraseña',
+        'planta_ofrecida_id' => 'planta que ofreces',
         'tipo_planta_id' => 'tipo de planta',
     ],
 ];

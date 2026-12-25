@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Planta de «Mi jardín» (T20).
@@ -22,4 +23,9 @@ class Planta extends Model
 {
     /** @use HasFactory<PlantaFactory> */
     use HasFactory, SoftDeletes;
+
+    public function fotoUrl(): string
+    {
+        return Storage::disk('public')->url($this->foto);
+    }
 }

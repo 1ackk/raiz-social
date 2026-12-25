@@ -3,6 +3,7 @@
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\MunicipioController;
+use App\Http\Controllers\PropuestaController;
 use App\Http\Controllers\RegistroController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\TipoPlantaController;
@@ -30,4 +31,8 @@ Route::middleware(['auth:sanctum', ComprobarCuentaActiva::class])->group(functio
     Route::get('/usuario/listings', [ListingController::class, 'propios'])->name('usuario.listings');
     Route::post('/listings', [ListingController::class, 'store'])->name('listings.store');
     Route::post('/listings/{listing}/retirar', [ListingController::class, 'retirar'])->whereNumber('listing')->name('listings.retirar');
+
+    Route::post('/listings/{listing}/propuestas', [PropuestaController::class, 'store'])->whereNumber('listing')->name('propuestas.store');
+    Route::get('/propuestas', [PropuestaController::class, 'index'])->name('propuestas.index');
+    Route::get('/propuestas/{propuesta}', [PropuestaController::class, 'show'])->whereNumber('propuesta')->name('propuestas.show');
 });
