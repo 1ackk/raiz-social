@@ -33,6 +33,8 @@ use Illuminate\Notifications\Notifiable;
  * @property-read Municipio $municipio
  * @property-read Collection<int, Listing> $listings
  * @property-read Collection<int, Planta> $plantas
+ * @property-read Collection<int, Rating> $writtenRatings
+ * @property-read Collection<int, Rating> $receivedRatings
  * @property-read Collection<int, Report> $sentReports
  * @property-read Collection<int, Report> $receivedReports
  */
@@ -117,5 +119,25 @@ class User extends Authenticatable
     public function receivedReports(): HasMany
     {
         return $this->hasMany(Report::class, 'reported_user_id');
+    }
+
+    /**
+     * Las valoraciones que ha escrito.
+     *
+     * @return HasMany<Rating, $this>
+     */
+    public function writtenRatings(): HasMany
+    {
+        return $this->hasMany(Rating::class, 'author_id');
+    }
+
+    /**
+     * Las valoraciones que ha recibido. De aquí sale su reputación.
+     *
+     * @return HasMany<Rating, $this>
+     */
+    public function receivedRatings(): HasMany
+    {
+        return $this->hasMany(Rating::class, 'rated_user_id');
     }
 }

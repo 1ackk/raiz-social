@@ -6,9 +6,11 @@ use App\Enums\EstadoPropuesta;
 use Carbon\CarbonInterface;
 use Database\Factories\PropuestaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property int $id
@@ -30,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read Planta|null $plantaOfrecida
  * @property-read Listing|null $listingOfrecido
  * @property-read User|null $cancelledBy
+ * @property-read Collection<int, Rating> $ratings
  */
 #[Fillable(['planta_ofrecida_id', 'listing_ofrecido_id', 'mensaje'])]
 class Propuesta extends Model
@@ -110,5 +113,15 @@ class Propuesta extends Model
     public function cancelledBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cancelled_by_id');
+    }
+
+    /**
+     * Las valoraciones del intercambio: dos como máximo, una de cada parte.
+     *
+     * @return HasMany<Rating, $this>
+     */
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(Rating::class, 'proposal_id');
     }
 }
