@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * PROVISIONAL: la completan T11 y T13.
+     * Tipos de planta con los que se clasifican y filtran los listings (HU-03 y HU-04).
      */
     public function up(): void
     {
@@ -19,7 +19,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Deshace la migración.
      */
     public function down(): void
     {

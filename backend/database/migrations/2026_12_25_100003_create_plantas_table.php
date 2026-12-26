@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * PROVISIONAL: las plantas de «Mi jardín». La completa T11 y su API es T20.
+     * Plantas de «Mi jardín» (HU-05).
      */
     public function up(): void
     {
@@ -25,7 +25,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Deshace la migración.
      */
     public function down(): void
     {

@@ -7,7 +7,9 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * PROVISIONAL: la completan T11 y T13.
+     * Catálogo de especies invasoras (RD 630/2013), que no se pueden intercambiar.
+     *
+     * No tiene claves foráneas: se consulta por nombre, porque la especie es texto libre.
      */
     public function up(): void
     {
@@ -24,7 +26,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Deshace la migración.
      */
     public function down(): void
     {

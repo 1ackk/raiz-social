@@ -18,11 +18,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $listing_ofrecido_id
  * @property string|null $mensaje
  * @property EstadoPropuesta $estado
+ * @property CarbonInterface|null $accepted_at
+ * @property CarbonInterface|null $owner_confirmed_at
+ * @property CarbonInterface|null $proposer_confirmed_at
+ * @property CarbonInterface|null $completed_at
+ * @property CarbonInterface|null $cancelled_at
+ * @property int|null $cancelled_by_id
  * @property CarbonInterface|null $created_at
  * @property-read Listing $listing
  * @property-read User $proponente
  * @property-read Planta|null $plantaOfrecida
  * @property-read Listing|null $listingOfrecido
+ * @property-read User|null $cancelledBy
  */
 #[Fillable(['planta_ofrecida_id', 'listing_ofrecido_id', 'mensaje'])]
 class Propuesta extends Model
@@ -53,6 +60,11 @@ class Propuesta extends Model
     {
         return [
             'estado' => EstadoPropuesta::class,
+            'accepted_at' => 'datetime',
+            'owner_confirmed_at' => 'datetime',
+            'proposer_confirmed_at' => 'datetime',
+            'completed_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 
@@ -88,5 +100,15 @@ class Propuesta extends Model
     public function listingOfrecido(): BelongsTo
     {
         return $this->belongsTo(Listing::class, 'listing_ofrecido_id');
+    }
+
+    /**
+     * Quien canceló el intercambio, si se canceló.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function cancelledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by_id');
     }
 }

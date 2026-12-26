@@ -7,6 +7,7 @@ use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,10 +25,14 @@ use Illuminate\Notifications\Notifiable;
  * @property string $rol
  * @property CarbonInterface $privacidad_aceptada_at
  * @property CarbonInterface|null $suspendido_at
+ * @property string|null $photo
+ * @property string|null $bio
  * @property string|null $remember_token
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  * @property-read Municipio $municipio
+ * @property-read Collection<int, Listing> $listings
+ * @property-read Collection<int, Planta> $plantas
  */
 #[Fillable(['nombre', 'email', 'password', 'fecha_nacimiento', 'municipio_id'])]
 #[Hidden(['password', 'remember_token'])]
@@ -80,5 +85,15 @@ class User extends Authenticatable
     public function listings(): HasMany
     {
         return $this->hasMany(Listing::class);
+    }
+
+    /**
+     * Las plantas de «Mi jardín».
+     *
+     * @return HasMany<Planta, $this>
+     */
+    public function plantas(): HasMany
+    {
+        return $this->hasMany(Planta::class);
     }
 }

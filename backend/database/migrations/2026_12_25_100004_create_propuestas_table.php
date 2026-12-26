@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * PROVISIONAL: solo tiene lo que necesita proponer (T26). La completa T11.
+     * Propuestas de intercambio y, si se aceptan, el propio intercambio (HU-06 a HU-08).
      */
     public function up(): void
     {
@@ -21,12 +21,24 @@ return new class extends Migration
             $table->string('mensaje', 500)->nullable();
             // Sin UNIQUE de listing y proponente: tras un rechazo se puede volver a proponer
             $table->string('estado', 20)->default('pendiente');
+            // Fechas de cada paso: sin valor mientras no ocurre
+            $table->timestamp('accepted_at')->nullable();
+            // Doble confirmación: el dueño del listing y quien propuso
+            $table->timestamp('owner_confirmed_at')->nullable();
+            $table->timestamp('proposer_confirmed_at')->nullable();
+            $table->timestamp('completed_at')->nullable();
+            $table->timestamp('cancelled_at')->nullable();
+            $table->foreignId('cancelled_by_id')->nullable()->constrained('users')->restrictOnDelete();
             $table->timestamps();
+
+            // «Mis intercambios»: las recibidas y las enviadas, por estado
+            $table->index(['listing_id', 'estado']);
+            $table->index(['proponente_id', 'estado']);
         });
     }
 
     /**
-     * Reverse the migrations.
+     * Deshace la migración.
      */
     public function down(): void
     {
