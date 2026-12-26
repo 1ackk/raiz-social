@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Listing|null $listingOfrecido
  * @property-read User|null $cancelledBy
  * @property-read Collection<int, Rating> $ratings
+ * @property-read Collection<int, Message> $messages
  */
 #[Fillable(['planta_ofrecida_id', 'listing_ofrecido_id', 'mensaje'])]
 class Propuesta extends Model
@@ -123,5 +124,15 @@ class Propuesta extends Model
     public function ratings(): HasMany
     {
         return $this->hasMany(Rating::class, 'proposal_id');
+    }
+
+    /**
+     * La conversación entre las dos partes.
+     *
+     * @return HasMany<Message, $this>
+     */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'proposal_id');
     }
 }

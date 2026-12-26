@@ -35,6 +35,7 @@ use Illuminate\Notifications\Notifiable;
  * @property-read Collection<int, Planta> $plantas
  * @property-read Collection<int, Rating> $writtenRatings
  * @property-read Collection<int, Rating> $receivedRatings
+ * @property-read Collection<int, Message> $sentMessages
  * @property-read Collection<int, Report> $sentReports
  * @property-read Collection<int, Report> $receivedReports
  */
@@ -139,5 +140,15 @@ class User extends Authenticatable
     public function receivedRatings(): HasMany
     {
         return $this->hasMany(Rating::class, 'rated_user_id');
+    }
+
+    /**
+     * Los mensajes de chat que ha enviado.
+     *
+     * @return HasMany<Message, $this>
+     */
+    public function sentMessages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'author_id');
     }
 }
