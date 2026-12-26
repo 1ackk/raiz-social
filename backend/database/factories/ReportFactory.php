@@ -1,0 +1,31 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Models\Report;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<Report>
+ */
+class ReportFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            'reporter_id' => User::factory(),
+            'reported_type' => 'usuario',
+            'reported_user_id' => User::factory(),
+            // Se reporta a un usuario, así que es el mismo id
+            'reported_id' => fn (array $data) => $data['reported_user_id'],
+            'reason' => fake()->randomElement(['spam', 'fraude', 'acoso', 'otro']),
+            'details' => 'Pide dinero a cambio de los esquejes.',
+        ];
+    }
+}
