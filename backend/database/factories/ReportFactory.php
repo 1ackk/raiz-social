@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class ReportFactory extends Factory
 {
     /**
-     * Define the model's default state.
+     * Un reporte pendiente sobre un usuario.
      *
      * @return array<string, mixed>
      */

@@ -33,6 +33,8 @@ use Illuminate\Notifications\Notifiable;
  * @property-read Municipio $municipio
  * @property-read Collection<int, Listing> $listings
  * @property-read Collection<int, Planta> $plantas
+ * @property-read Collection<int, Report> $sentReports
+ * @property-read Collection<int, Report> $receivedReports
  */
 #[Fillable(['nombre', 'email', 'password', 'fecha_nacimiento', 'municipio_id'])]
 #[Hidden(['password', 'remember_token'])]
@@ -95,5 +97,25 @@ class User extends Authenticatable
     public function plantas(): HasMany
     {
         return $this->hasMany(Planta::class);
+    }
+
+    /**
+     * Los reportes que ha enviado.
+     *
+     * @return HasMany<Report, $this>
+     */
+    public function sentReports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'reporter_id');
+    }
+
+    /**
+     * Los reportes que otros han hecho sobre esta persona o su contenido.
+     *
+     * @return HasMany<Report, $this>
+     */
+    public function receivedReports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'reported_user_id');
     }
 }

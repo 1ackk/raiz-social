@@ -7,10 +7,13 @@ use App\Models\Report;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
+/**
+ * Reportes de prueba. Necesita los municipios: hay que cargar antes DatabaseSeeder.
+ */
 class ReportSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Cinco reportes de una persona sobre otra.
      */
     public function run(): void
     {
