@@ -82,12 +82,54 @@ Es el Trabajo de Fin de Grado (TFG) de Desarrollo Web de un equipo de tres perso
 
 ## 🚀 Puesta en marcha
 
-> El entorno con Docker Compose (T04) y la SPA de `frontend/` (T05) aún no están en el repositorio. De momento se arranca solo la API, con MySQL en un contenedor.
+> La SPA de `frontend/` (T05) aún no está en el repositorio. Hasta entonces, el contenedor `frontend` arranca y espera sin hacer nada.
 
-### Requisitos
-- Git
-- PHP 8.4 (con `pdo_mysql`, `pdo_sqlite`, `gd` y `exif`) y Composer
-- Docker, para MySQL
+### Con Docker (recomendado)
+
+Solo hacen falta Git y Docker Desktop. Se ejecuta todo desde la raíz del repositorio:
+
+```bash
+# 1. Clonar el repositorio y pasar a la rama de desarrollo
+git clone https://github.com/1ackk/raiz-social.git
+cd raiz-social
+git switch develop
+
+# 2. Crear el .env de Docker Compose (en CMD: copy .env.example .env)
+cp .env.example .env
+
+# 3. Construir y arrancar los contenedores (la primera vez tarda varios minutos)
+docker compose up -d --build
+
+# 4. Instalar la API: dependencias, backend/.env, clave y migraciones
+docker compose exec -u www-data backend composer setup
+
+# 5. Cargar los datos de referencia: municipios (de momento, solo los de la Región
+#    de Murcia), tipos de planta y especies invasoras
+docker compose exec -u www-data backend php artisan db:seed
+```
+
+Los pasos 4 y 5 son solo la primera vez. Después basta con `docker compose up -d`.
+
+| Qué | Dónde |
+|---|---|
+| API | <http://localhost:8000/api/health> debe responder `{"status":"ok","database":"ok"}` |
+| SPA | <http://localhost:5173> (desde T05) |
+| MySQL, por ejemplo con TablePlus | `127.0.0.1`, puerto `3307`; usuario, contraseña y base de datos: `raiz_social` |
+
+```bash
+docker compose ps                                          # estado de los contenedores
+docker compose logs -f backend                             # ver los registros
+docker compose exec -u www-data backend php artisan ...    # cualquier orden de artisan
+docker compose exec -u www-data backend composer ...       # cualquier orden de composer
+docker compose down                                        # parar; conserva la base de datos
+docker compose down -v                                     # parar y BORRAR la base de datos
+```
+
+> Si el puerto 8000 está ocupado, para antes `composer dev`. Si ya usabas el contenedor `raizsocial-mysql`, ya no hace falta: sus datos no pasan a la base de datos nueva.
+
+### Sin Docker para PHP
+
+Hacen falta PHP 8.4 (con `pdo_mysql`, `pdo_sqlite`, `gd` y `exif`), Composer y Docker para MySQL.
 
 Las fotos pueden pesar 5 MB, pero PHP solo acepta 2 MB por defecto. Pon estos valores en tu `php.ini` (`php --ini` dice dónde está):
 
@@ -98,38 +140,24 @@ post_max_size = 30M
 
 En Windows, quita también el `;` de delante de `extension=gd` y `extension=exif`: hacen falta para limpiar las fotos.
 
-### Instalación
-
 ```bash
-# 1. Clonar el repositorio y pasar a la rama de desarrollo
-git clone https://github.com/1ackk/raiz-social.git
-cd raiz-social
-git switch develop
-
-# 2. Arrancar MySQL con las credenciales de backend/.env.example (tarda unos segundos)
+# 1. Arrancar MySQL con las credenciales de backend/.env.example (tarda unos segundos)
 docker run -d --name raizsocial-mysql -p 3306:3306 \
   -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=raiz_social \
   -e MYSQL_USER=raiz_social -e MYSQL_PASSWORD=raiz_social mysql:8.4
 
-# 3. Instalar la API (dependencias, .env, clave, migraciones y enlace a las fotos)
+# 2. Instalar la API, cargar los datos de referencia y arrancarla en http://localhost:8000
 cd backend
 composer setup
-
-# 4. Cargar los datos de referencia: municipios (de momento, solo los de la Región
-#    de Murcia), tipos de planta y especies invasoras
 php artisan db:seed
-
-# 5. Arrancarla en http://localhost:8000
 composer dev
 ```
 
-Para comprobar que funciona, <http://localhost:8000/api/health> debe responder `{"status":"ok","database":"ok"}`.
+### Si ya la tenías instalada
 
-> Si ya tenías un `backend/.env` anterior, bórralo antes de `composer setup`: usaba SQLite y le faltan las variables de la SPA.
-
-> Si ya tenías la API instalada, ejecuta una vez `php artisan storage:link` para que se vean las fotos.
-
-> Las tablas de la base de datos son provisionales hasta T11 y T13. Cuando cambien, se rehace la base de datos con `php artisan migrate:fresh --seed`, que **borra todos los datos locales**.
+- Si tu `backend/.env` usaba SQLite, bórralo antes de `composer setup`: le faltan las variables de la SPA.
+- Sin Docker, ejecuta una vez `php artisan storage:link` para que se vean las fotos.
+- Las tablas de la base de datos son provisionales hasta T11 y T13. Cuando cambien, se rehace la base de datos con `php artisan migrate:fresh --seed`, que **borra todos los datos locales**.
 
 ## 🧪 Tests
 
@@ -139,6 +167,8 @@ php artisan test             # solo los tests
 php artisan test --parallel  # lo mismo, repartido entre los núcleos del procesador
 composer ci:check            # formato (Pint), tipos (PHPStan) y tests (Pest)
 ```
+
+Con Docker, desde la raíz: `docker compose exec -u www-data backend composer ci:check`.
 
 En local los tests usan SQLite en memoria, así que no necesitan MySQL ni tocan tus datos.
 
@@ -155,9 +185,11 @@ Si un PR no toca `backend/` ni `.github/workflows/`, se salta los tests de la AP
 raiz-social/
 ├── backend/      # API REST con Laravel
 ├── frontend/     # SPA React + Vite (pendiente, T05)
+├── docker/       # Imagen de PHP y configuración de Nginx
 ├── docs/         # Documentación de los hitos, diseño y modelo de datos
 ├── .github/      # Tests automáticos y plantilla de PR
 ├── BACKLOG.md    # Product Backlog
+├── docker-compose.yml  # Entorno de desarrollo
 └── README.md
 ```
 
