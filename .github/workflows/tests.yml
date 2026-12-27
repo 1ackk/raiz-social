@@ -40,16 +40,21 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
-      # Un PR que solo toca documentación o frontend no necesita los tests de la API.
+      # Un PR solo comprueba las partes que toca: la documentación no necesita ninguna.
       # En un PR, HEAD es la fusión con la rama de destino y HEAD^1 es esa rama
-      - name: Ver si cambia la API
+      - name: Ver qué cambia
         id: cambios
+        working-directory: .
         run: |
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- . ../.github/workflows; then
-            echo 'api=false' >> "$GITHUB_OUTPUT"
-          else
-            echo 'api=true' >> "$GITHUB_OUTPUT"
-          fi
+          cambia() {
+            if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- "$1" .github/workflows; then
+              echo false
+            else
+              echo true
+            fi
+          }
+          echo "api=$(cambia backend)" >> "$GITHUB_OUTPUT"
+          echo "frontend=$(cambia frontend)" >> "$GITHUB_OUTPUT"
 
       # En segundo plano y en memoria: arranca mientras se instala y se revisa lo demás
       - name: Arrancar MySQL
@@ -100,3 +105,29 @@ jobs:
       - name: Tests (Pest) con un 90 % de cobertura como mínimo
         if: steps.cambios.outputs.api == 'true'
         run: vendor/bin/pest --parallel --coverage --min=90
+
+      - name: Preparar Node.js
+        if: steps.cambios.outputs.frontend == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24' # la misma que docker-compose
+          package-manager-cache: false
+
+      - name: Instalar las dependencias del frontend
+        if: steps.cambios.outputs.frontend == 'true'
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: Buscar vulnerabilidades graves en las dependencias del frontend
+        if: steps.cambios.outputs.frontend == 'true'
+        working-directory: frontend
+        run: npm audit --audit-level=high
+
+      # «lint» y «test» se ejecutan solos en cuanto existan en package.json
+      - name: Compilar y probar el frontend
+        if: steps.cambios.outputs.frontend == 'true'
+        working-directory: frontend
+        run: |
+          npm run lint --if-present
+          npm run build
+          npm run test --if-present
