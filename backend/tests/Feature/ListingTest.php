@@ -3,13 +3,13 @@
 use App\Enums\EstadoListing;
 use App\Enums\EstadoPropuesta;
 use App\Enums\TipoListing;
-use App\Models\FotoListing;
 use App\Models\Listing;
-use App\Models\Propuesta;
-use App\Models\TipoPlanta;
+use App\Models\ListingPhoto;
+use App\Models\PlantType;
+use App\Models\Proposal;
 use App\Models\User;
-use Database\Seeders\EspecieInvasoraSeeder;
-use Database\Seeders\TipoPlantaSeeder;
+use Database\Seeders\InvasiveSpeciesSeeder;
+use Database\Seeders\PlantTypeSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -21,7 +21,7 @@ beforeEach(function () {
         'tipo' => 'ofrezco',
         'formato' => 'esqueje',
         'especie' => 'Monstera deliciosa',
-        'tipo_planta_id' => TipoPlanta::factory()->create()->id,
+        'tipo_planta_id' => PlantType::factory()->create()->id,
         'descripcion' => 'Esqueje enraizado en agua, con dos hojas.',
         'fotos' => [foto()],
     ];
@@ -38,35 +38,35 @@ test('publica un listing con sus fotos', function () {
         ->assertCreated();
 
     $listing = Listing::sole();
-    [$primera, $segunda] = $listing->fotos;
+    [$primera, $segunda] = $listing->photos;
 
     $respuesta->assertExactJson(['data' => [
         'id' => $listing->id,
         'tipo' => 'ofrezco',
         'formato' => 'esqueje',
         'especie' => 'Monstera deliciosa',
-        'tipo_planta' => ['id' => $listing->tipoPlanta->id, 'nombre' => $listing->tipoPlanta->nombre],
+        'tipo_planta' => ['id' => $listing->plantType->id, 'nombre' => $listing->plantType->name],
         'descripcion' => 'Esqueje enraizado en agua, con dos hojas.',
         'fotos' => [
-            ['id' => $primera->id, 'foto_url' => Storage::disk('public')->url($primera->ruta)],
-            ['id' => $segunda->id, 'foto_url' => Storage::disk('public')->url($segunda->ruta)],
+            ['id' => $primera->id, 'foto_url' => Storage::disk('public')->url($primera->path)],
+            ['id' => $segunda->id, 'foto_url' => Storage::disk('public')->url($segunda->path)],
         ],
         'estado' => 'activo',
         'municipio' => [
-            'id' => $this->usuario->municipio->id,
-            'nombre' => $this->usuario->municipio->nombre,
+            'id' => $this->usuario->municipality->id,
+            'nombre' => $this->usuario->municipality->name,
             'provincia' => 'Murcia',
         ],
         'usuario' => [
             'id' => $this->usuario->id,
-            'nombre' => $this->usuario->nombre,
+            'nombre' => $this->usuario->name,
             'foto_url' => null,
             'reputacion' => ['media' => null, 'intercambios_completados' => 0],
         ],
         'created_at' => $listing->created_at->toJSON(),
     ]]);
 
-    Storage::disk('public')->assertExists([$primera->ruta, $segunda->ruta]);
+    Storage::disk('public')->assertExists([$primera->path, $segunda->path]);
 });
 
 test('sin sesión no se puede publicar', function () {
@@ -124,7 +124,7 @@ test('si una foto está dañada no guarda ninguna y dice cuál es', function () 
 });
 
 test('bloquea las especies invasoras y explica el motivo', function (string $especie) {
-    $this->seed(EspecieInvasoraSeeder::class);
+    $this->seed(InvasiveSpeciesSeeder::class);
 
     $motivo = 'Esta especie está en el Catálogo español de especies exóticas invasoras (RD 630/2013) y no se puede intercambiar.';
 
@@ -144,7 +144,7 @@ test('bloquea las especies invasoras y explica el motivo', function (string $esp
 ]);
 
 test('deja publicar especies que solo se parecen a las invasoras', function (string $especie) {
-    $this->seed(EspecieInvasoraSeeder::class);
+    $this->seed(InvasiveSpeciesSeeder::class);
 
     $this->actingAs($this->usuario)
         ->postJson('/api/listings', [...$this->datos, 'especie' => $especie])
@@ -157,7 +157,7 @@ test('deja publicar especies que solo se parecen a las invasoras', function (str
 ]);
 
 test('cualquiera puede ver un listing', function (EstadoListing $estado) {
-    $listing = Listing::factory()->has(FotoListing::factory(), 'fotos')->create(['estado' => $estado]);
+    $listing = Listing::factory()->has(ListingPhoto::factory(), 'photos')->create(['status' => $estado]);
 
     $this->getJson("/api/listings/{$listing->id}")
         ->assertOk()
@@ -167,17 +167,17 @@ test('cualquiera puede ver un listing', function (EstadoListing $estado) {
 })->with([EstadoListing::Activo, EstadoListing::Reservado, EstadoListing::Completado]);
 
 test('un listing retirado solo lo ve su dueño', function () {
-    $listing = Listing::factory()->create(['estado' => EstadoListing::Retirado]);
+    $listing = Listing::factory()->create(['status' => EstadoListing::Retirado]);
 
     $this->getJson("/api/listings/{$listing->id}")
         ->assertNotFound()
         ->assertJsonPath('message', 'No existe o ya no está disponible.');
     $this->actingAs($this->usuario)->getJson("/api/listings/{$listing->id}")->assertNotFound();
-    $this->actingAs($listing->usuario)->getJson("/api/listings/{$listing->id}")->assertOk();
+    $this->actingAs($listing->user)->getJson("/api/listings/{$listing->id}")->assertOk();
 });
 
 test('el listing de una cuenta suspendida no se puede ver', function () {
-    $listing = Listing::factory()->for(User::factory()->suspendido(), 'usuario')->create();
+    $listing = Listing::factory()->for(User::factory()->suspended(), 'user')->create();
 
     $this->getJson("/api/listings/{$listing->id}")->assertNotFound();
 });
@@ -189,10 +189,10 @@ test('un id que no es un número da 404', function () {
 });
 
 test('retira un listing y rechaza solo sus propuestas pendientes', function () {
-    $listing = Listing::factory()->for($this->usuario, 'usuario')->create();
-    $pendiente = Propuesta::factory()->for($listing)->create();
-    $cancelada = Propuesta::factory()->for($listing)->create(['estado' => EstadoPropuesta::Cancelada]);
-    $deOtro = Propuesta::factory()->create();
+    $listing = Listing::factory()->for($this->usuario, 'user')->create();
+    $pendiente = Proposal::factory()->for($listing)->create();
+    $cancelada = Proposal::factory()->for($listing)->create(['status' => EstadoPropuesta::Cancelada]);
+    $deOtro = Proposal::factory()->create();
 
     $this->actingAs($this->usuario)
         ->postJson("/api/listings/{$listing->id}/retirar")
@@ -200,10 +200,10 @@ test('retira un listing y rechaza solo sus propuestas pendientes', function () {
         ->assertJsonPath('data.id', $listing->id)
         ->assertJsonPath('data.estado', 'retirado');
 
-    expect($listing->refresh()->estado)->toBe(EstadoListing::Retirado)
-        ->and($pendiente->refresh()->estado)->toBe(EstadoPropuesta::Rechazada)
-        ->and($cancelada->refresh()->estado)->toBe(EstadoPropuesta::Cancelada)
-        ->and($deOtro->refresh()->estado)->toBe(EstadoPropuesta::Pendiente);
+    expect($listing->refresh()->status)->toBe(EstadoListing::Retirado)
+        ->and($pendiente->refresh()->status)->toBe(EstadoPropuesta::Rechazada)
+        ->and($cancelada->refresh()->status)->toBe(EstadoPropuesta::Cancelada)
+        ->and($deOtro->refresh()->status)->toBe(EstadoPropuesta::Pendiente);
 });
 
 test('no se puede retirar el listing de otra persona', function () {
@@ -214,23 +214,23 @@ test('no se puede retirar el listing de otra persona', function () {
         ->assertForbidden()
         ->assertJsonPath('message', 'Este listing no es tuyo.');
 
-    expect($listing->refresh()->estado)->toBe(EstadoListing::Activo);
+    expect($listing->refresh()->status)->toBe(EstadoListing::Activo);
 });
 
 test('solo se puede retirar un listing activo', function (EstadoListing $estado) {
-    $listing = Listing::factory()->for($this->usuario, 'usuario')->create(['estado' => $estado]);
+    $listing = Listing::factory()->for($this->usuario, 'user')->create(['status' => $estado]);
 
     $this->actingAs($this->usuario)
         ->postJson("/api/listings/{$listing->id}/retirar")
         ->assertConflict()
         ->assertExactJson(['message' => 'Este listing ya no está activo.', 'codigo' => 'listing_no_activo']);
 
-    expect($listing->refresh()->estado)->toBe($estado);
+    expect($listing->refresh()->status)->toBe($estado);
 })->with([EstadoListing::Reservado, EstadoListing::Completado, EstadoListing::Retirado]);
 
 test('lista mis listings en cualquier estado, del más reciente al más antiguo', function () {
-    $antiguo = Listing::factory()->for($this->usuario, 'usuario')->create(['estado' => EstadoListing::Retirado, 'created_at' => now()->subDay()]);
-    $reciente = Listing::factory()->for($this->usuario, 'usuario')->create();
+    $antiguo = Listing::factory()->for($this->usuario, 'user')->create(['status' => EstadoListing::Retirado, 'created_at' => now()->subDay()]);
+    $reciente = Listing::factory()->for($this->usuario, 'user')->create();
     Listing::factory()->create();
 
     $this->actingAs($this->usuario)
@@ -241,7 +241,7 @@ test('lista mis listings en cualquier estado, del más reciente al más antiguo'
 });
 
 test('filtra mis listings por estado y tipo', function () {
-    $crear = fn (EstadoListing $estado, TipoListing $tipo) => Listing::factory()->for($this->usuario, 'usuario')->create(['estado' => $estado, 'tipo' => $tipo]);
+    $crear = fn (EstadoListing $estado, TipoListing $tipo) => Listing::factory()->for($this->usuario, 'user')->create(['status' => $estado, 'type' => $tipo]);
 
     $buscado = $crear(EstadoListing::Activo, TipoListing::Ofrezco);
     $crear(EstadoListing::Activo, TipoListing::Busco);
@@ -258,7 +258,7 @@ test('filtra mis listings por estado y tipo', function () {
 });
 
 test('pagina mis listings de 12 en 12 y conserva los filtros', function () {
-    Listing::factory()->for($this->usuario, 'usuario')->count(13)->create();
+    Listing::factory()->for($this->usuario, 'user')->count(13)->create();
 
     $respuesta = $this->actingAs($this->usuario)
         ->getJson('/api/usuario/listings?tipo=ofrezco')
@@ -274,9 +274,9 @@ test('mis listings necesitan sesión', function () {
 });
 
 test('devuelve los tipos de planta y los seeders se pueden repetir', function () {
-    TipoPlanta::query()->delete();
-    $this->seed([TipoPlantaSeeder::class, EspecieInvasoraSeeder::class]);
-    $this->seed([TipoPlantaSeeder::class, EspecieInvasoraSeeder::class]);
+    PlantType::query()->delete();
+    $this->seed([PlantTypeSeeder::class, InvasiveSpeciesSeeder::class]);
+    $this->seed([PlantTypeSeeder::class, InvasiveSpeciesSeeder::class]);
 
     $this->getJson('/api/tipos-planta')
         ->assertOk()

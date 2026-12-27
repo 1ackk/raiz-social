@@ -21,7 +21,7 @@ Qué rutas tiene la API de RaízSocial, qué recibe cada una y qué devuelve. El
 12. [Reportes](#12-reportes-hu-12)
 13. [Moderación](#13-moderación-hu-13)
 14. [Decisiones del contrato](#14-decisiones-del-contrato)
-15. [Diferencias con el modelo E-R](#15-diferencias-con-el-modelo-e-r)
+15. [Correspondencia con la base de datos](#15-correspondencia-con-la-base-de-datos)
 
 ## 1. Normas generales
 
@@ -861,16 +861,27 @@ El backlog no concreta estos puntos. Así quedan en el contrato, y se pueden cam
 9. **Tras un rechazo se puede volver a proponer.** HU-06 solo impide tener dos pendientes a la vez.
 10. **Cualquiera de las dos partes puede cancelar** un intercambio aceptado (añadido a HU-08). Sin esto, si alguien no se presenta, el listing se quedaría `reservado` para siempre.
 
-## 15. Diferencias con el modelo E-R
+## 15. Correspondencia con la base de datos
 
-El [modelo E-R](modelo_er_raizsocial.md) incluye funciones que el backlog deja fuera (publicaciones, historias, «me gusta», comentarios, seguimiento y etiquetas), que no tienen rutas aquí. Y para cumplir este contrato, las migraciones (T11) necesitan lo siguiente:
+Las tablas y columnas están en inglés, como se describe en el [modelo E-R](modelo_er_raizsocial.md). **Este contrato no cambia:** las rutas, los campos y los valores siguen en español, así que la SPA no tiene que adaptar nada.
 
-| Dónde | Qué falta o cambia |
+| En la API | En la base de datos |
 |---|---|
-| `Usuario` | Añadir `fecha_nacimiento`, municipio (en lugar de `zona_ubicacion`), fecha de aceptación de la privacidad y fecha de suspensión. `username` pasa a ser `nombre`, sin ser único |
-| Tablas nuevas | Municipios, tipos de planta, especies invasoras, reportes y notificaciones |
-| `Post` | Equivale al listing: `oferta_intercambio` es `ofrezco`, y `solicitud_intercambio`, `busco`. Añadir especie en texto, formato, tipo de planta y fotos (varias), y el estado `retirado` |
-| `Ejemplar_Planta` | Equivale a la planta de «Mi jardín». Añadir `nombre` y la especie en texto. `estado_enraizamiento` y `cantidad` no se usan |
-| `Intercambio` | Equivale a la propuesta. Guardar qué se ofrece: una planta o un listing. El estado `cancelado` ya está; añadir la fecha y quién canceló |
-| `UNIQUE (id_post, id_usuario_emisor)` | Impide volver a proponer tras un rechazo. Hay que quitarla y comprobar en la API que no haya otra pendiente |
-| `Mensaje` | Añadir la marca de retirado por moderación |
+| Usuario: `nombre`, `fecha_nacimiento`, `municipio_id`, `rol` | `users`: `name`, `birth_date`, `municipality_id`, `role` |
+| Municipio: `nombre`, `provincia` | `municipalities`: `name`, `province` |
+| Tipo de planta: `nombre` | `plant_types`: `name` |
+| Listing: `tipo`, `formato`, `especie`, `tipo_planta_id`, `descripcion`, `estado` | `listings`: `type`, `format`, `species`, `plant_type_id`, `description`, `status` |
+| Foto de un listing: `foto_url` | `listing_photos`: `path` |
+| Propuesta: `planta_ofrecida_id`, `listing_ofrecido_id`, `mensaje`, `estado` | `proposals`: `offered_plant_id`, `offered_listing_id`, `message`, `status` |
+| Notificación: `tipo`, `texto`, `propuesta_id`, `leida_at` | `notifications`: `type`, `text` y `proposal_id` (dentro de `data`), `read_at` |
+
+Los nombres se convierten en dos sitios:
+
+- **Al recibir datos,** en el controlador: `'species' => $request->validated('especie')`. No se pueden pasar los datos validados directamente al modelo, porque sus nombres no coinciden con las columnas.
+- **Al responder,** en los Resources: `'especie' => $this->species`.
+
+**Por qué se hace así:**
+
+- La base de datos sigue las convenciones de Laravel, que deduce las tablas y las claves foráneas a partir de nombres en inglés.
+- El contrato se mantiene en español para no obligar a cambiar el frontend ni la documentación ya acordada.
+- Los valores guardados (`ofrezco`, `pendiente`, `moderador`) también siguen en español, porque la API los devuelve tal cual.

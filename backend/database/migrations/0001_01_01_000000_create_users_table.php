@@ -14,16 +14,16 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre', 60);
+            $table->string('name', 60);
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->date('fecha_nacimiento');
-            $table->foreignId('municipio_id')->constrained('municipios')->restrictOnDelete();
-            $table->string('rol', 20)->default('usuario');
-            $table->timestamp('privacidad_aceptada_at');
+            $table->date('birth_date');
+            $table->foreignId('municipality_id')->constrained('municipalities')->restrictOnDelete();
+            $table->string('role', 20)->default('usuario');
+            $table->timestamp('privacy_accepted_at');
             // Con fecha, la cuenta está suspendida por un moderador (HU-13)
-            $table->timestamp('suspendido_at')->nullable();
+            $table->timestamp('suspended_at')->nullable();
             // Perfil (HU-11). La foto, dentro del disco «public»: usuarios/xxxx.webp
             $table->string('photo')->nullable();
             $table->string('bio', 500)->nullable();

@@ -15,23 +15,23 @@ return new class extends Migration
             $table->id();
             // El municipio es el de quien publica, por eso no está aquí
             $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
-            $table->foreignId('tipo_planta_id')->constrained('tipos_planta')->restrictOnDelete();
-            $table->string('tipo', 20);
-            $table->string('formato', 20);
-            $table->string('especie', 120);
-            $table->text('descripcion');
-            $table->string('estado', 20)->default('activo');
+            $table->foreignId('plant_type_id')->constrained('plant_types')->restrictOnDelete();
+            $table->string('type', 20);
+            $table->string('format', 20);
+            $table->string('species', 120);
+            $table->text('description');
+            $table->string('status', 20)->default('activo');
             $table->timestamps();
 
             // Explorar: los activos, del más reciente al más antiguo
-            $table->index(['estado', 'created_at']);
+            $table->index(['status', 'created_at']);
         });
 
-        Schema::create('fotos_listing', function (Blueprint $table) {
+        Schema::create('listing_photos', function (Blueprint $table) {
             $table->id();
             $table->foreignId('listing_id')->constrained('listings')->cascadeOnDelete();
             // Dentro del disco «public»: listings/xxxx.webp
-            $table->string('ruta');
+            $table->string('path');
             $table->timestamps();
         });
     }
@@ -41,7 +41,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('fotos_listing');
+        Schema::dropIfExists('listing_photos');
         Schema::dropIfExists('listings');
     }
 };

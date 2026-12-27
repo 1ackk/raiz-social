@@ -2,14 +2,14 @@
 
 namespace Database\Factories;
 
-use App\Models\Planta;
+use App\Models\Plant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Planta>
+ * @extends Factory<Plant>
  */
-class PlantaFactory extends Factory
+class PlantFactory extends Factory
 {
     /**
      * @return array<string, mixed>
@@ -18,9 +18,9 @@ class PlantaFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'nombre' => 'La del salón',
-            'especie' => 'Epipremnum aureum',
-            'foto' => 'plantas/prueba.webp',
+            'name' => 'La del salón',
+            'species' => 'Epipremnum aureum',
+            'photo' => 'plantas/prueba.webp',
         ];
     }
 }

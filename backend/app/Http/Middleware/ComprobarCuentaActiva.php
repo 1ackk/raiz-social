@@ -18,7 +18,7 @@ class ComprobarCuentaActiva
     {
         $usuario = $request->user();
 
-        if ($usuario instanceof User && $usuario->estaSuspendido()) {
+        if ($usuario instanceof User && $usuario->isSuspended()) {
             Sesion::cerrar($request);
 
             throw ErrorDeNegocio::cuentaSuspendida();

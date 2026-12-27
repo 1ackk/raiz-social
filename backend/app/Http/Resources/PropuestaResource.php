@@ -2,12 +2,12 @@
 
 namespace App\Http\Resources;
 
-use App\Models\Propuesta;
+use App\Models\Proposal;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin Propuesta
+ * @mixin Proposal
  */
 class PropuestaResource extends JsonResource
 {
@@ -18,19 +18,19 @@ class PropuestaResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'estado' => $this->estado,
-            'mensaje' => $this->mensaje,
+            'estado' => $this->status,
+            'mensaje' => $this->message,
             'listing' => [
                 'id' => $this->listing->id,
-                'tipo' => $this->listing->tipo,
-                'formato' => $this->listing->formato,
-                'especie' => $this->listing->especie,
-                'foto_url' => $this->listing->fotos->first()?->url(),
-                'estado' => $this->listing->estado,
+                'tipo' => $this->listing->type,
+                'formato' => $this->listing->format,
+                'especie' => $this->listing->species,
+                'foto_url' => $this->listing->photos->first()?->url(),
+                'estado' => $this->listing->status,
             ],
             'ofrece' => $this->ofrece(),
-            'propietario' => new UsuarioPublicoResource($this->listing->usuario),
-            'proponente' => new UsuarioPublicoResource($this->proponente),
+            'propietario' => new UsuarioPublicoResource($this->listing->user),
+            'proponente' => new UsuarioPublicoResource($this->proposer),
             // Fijos hasta que existan completar y cancelar (T33), las valoraciones (T35) y el chat (T40)
             'confirmaciones' => ['propietario' => false, 'proponente' => false],
             'puede_valorar' => false,
@@ -52,21 +52,21 @@ class PropuestaResource extends JsonResource
      */
     private function ofrece(): ?array
     {
-        if ($planta = $this->plantaOfrecida) {
+        if ($planta = $this->offeredPlant) {
             return [
                 'origen' => 'planta',
                 'id' => $planta->id,
-                'especie' => $planta->especie,
-                'foto_url' => $planta->fotoUrl(),
+                'especie' => $planta->species,
+                'foto_url' => $planta->photoUrl(),
             ];
         }
 
-        if ($listing = $this->listingOfrecido) {
+        if ($listing = $this->offeredListing) {
             return [
                 'origen' => 'listing',
                 'id' => $listing->id,
-                'especie' => $listing->especie,
-                'foto_url' => $listing->fotos->first()?->url(),
+                'especie' => $listing->species,
+                'foto_url' => $listing->photos->first()?->url(),
             ];
         }
 

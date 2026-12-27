@@ -5,7 +5,7 @@ namespace Database\Factories;
 use App\Enums\FormatoListing;
 use App\Enums\TipoListing;
 use App\Models\Listing;
-use App\Models\TipoPlanta;
+use App\Models\PlantType;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -21,11 +21,11 @@ class ListingFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'tipo_planta_id' => TipoPlanta::factory(),
-            'tipo' => TipoListing::Ofrezco,
-            'formato' => FormatoListing::Esqueje,
-            'especie' => 'Monstera deliciosa',
-            'descripcion' => 'Esqueje enraizado en agua, con dos hojas.',
+            'plant_type_id' => PlantType::factory(),
+            'type' => TipoListing::Ofrezco,
+            'format' => FormatoListing::Esqueje,
+            'species' => 'Monstera deliciosa',
+            'description' => 'Esqueje enraizado en agua, con dos hojas.',
         ];
     }
 }

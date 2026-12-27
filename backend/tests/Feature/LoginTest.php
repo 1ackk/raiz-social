@@ -66,7 +66,7 @@ test('exige el correo y la contraseña', function () {
 });
 
 test('informa de la suspensión y no deja entrar', function () use ($suspendida) {
-    $this->usuario->forceFill(['suspendido_at' => now()])->save();
+    $this->usuario->forceFill(['suspended_at' => now()])->save();
 
     $this->postJson('/api/login', $this->datos)->assertForbidden()->assertExactJson($suspendida);
 
@@ -74,7 +74,7 @@ test('informa de la suspensión y no deja entrar', function () use ($suspendida)
 });
 
 test('sin la contraseña correcta no se sabe que la cuenta está suspendida', function () use ($incorrectas) {
-    $this->usuario->forceFill(['suspendido_at' => now()])->save();
+    $this->usuario->forceFill(['suspended_at' => now()])->save();
 
     $this->postJson('/api/login', [...$this->datos, 'password' => 'otra-contraseña'])
         ->assertUnprocessable()
@@ -120,7 +120,7 @@ test('cerrar sesión sin haberla iniciado da 401', function () {
 
 test('si suspenden la cuenta con la sesión abierta, la cierra en la siguiente petición', function () use ($suspendida) {
     $this->postJson('/api/login', $this->datos)->assertOk();
-    $this->usuario->forceFill(['suspendido_at' => now()])->save();
+    $this->usuario->forceFill(['suspended_at' => now()])->save();
 
     auth()->forgetGuards();
     $this->getJson('/api/usuario')->assertForbidden()->assertExactJson($suspendida);

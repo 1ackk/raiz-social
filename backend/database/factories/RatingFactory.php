@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\Propuesta;
+use App\Models\Proposal;
 use App\Models\Rating;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -19,10 +19,10 @@ class RatingFactory extends Factory
     public function definition(): array
     {
         return [
-            'proposal_id' => Propuesta::factory()->completada(),
+            'proposal_id' => Proposal::factory()->completed(),
             // Las dos personas salen de la propuesta, para que sean siempre sus dos partes
-            'author_id' => fn (array $datos) => $this->propuesta($datos)->proponente_id,
-            'rated_user_id' => fn (array $datos) => $this->propuesta($datos)->listing->user_id,
+            'author_id' => fn (array $data) => $this->proposal($data)->proposer_id,
+            'rated_user_id' => fn (array $data) => $this->proposal($data)->listing->user_id,
             'stars' => fake()->numberBetween(1, 5),
             'comment' => 'Puntual y la planta estaba perfecta.',
         ];
@@ -31,19 +31,19 @@ class RatingFactory extends Factory
     /**
      * Al revés: el dueño del listing valora a quien propuso.
      */
-    public function delPropietario(): static
+    public function fromOwner(): static
     {
         return $this->state(fn (array $attributes) => [
-            'author_id' => fn (array $datos) => $this->propuesta($datos)->listing->user_id,
-            'rated_user_id' => fn (array $datos) => $this->propuesta($datos)->proponente_id,
+            'author_id' => fn (array $data) => $this->proposal($data)->listing->user_id,
+            'rated_user_id' => fn (array $data) => $this->proposal($data)->proposer_id,
         ]);
     }
 
     /**
-     * @param  array<string, mixed>  $datos
+     * @param  array<string, mixed>  $data
      */
-    private function propuesta(array $datos): Propuesta
+    private function proposal(array $data): Proposal
     {
-        return Propuesta::query()->whereKey($datos['proposal_id'])->sole();
+        return Proposal::query()->whereKey($data['proposal_id'])->sole();
     }
 }

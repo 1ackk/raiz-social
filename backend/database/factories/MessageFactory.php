@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Message;
-use App\Models\Propuesta;
+use App\Models\Proposal;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -19,9 +19,9 @@ class MessageFactory extends Factory
     public function definition(): array
     {
         return [
-            'proposal_id' => Propuesta::factory(),
+            'proposal_id' => Proposal::factory(),
             // El autor sale de la propuesta, para que sea siempre una de sus dos partes
-            'author_id' => fn (array $datos) => $this->propuesta($datos)->proponente_id,
+            'author_id' => fn (array $data) => $this->proposal($data)->proposer_id,
             'body' => '¿Quedamos el sábado por la mañana?',
         ];
     }
@@ -29,17 +29,17 @@ class MessageFactory extends Factory
     /**
      * Lo envía el dueño del listing.
      */
-    public function delPropietario(): static
+    public function fromOwner(): static
     {
         return $this->state(fn (array $attributes) => [
-            'author_id' => fn (array $datos) => $this->propuesta($datos)->listing->user_id,
+            'author_id' => fn (array $data) => $this->proposal($data)->listing->user_id,
         ]);
     }
 
     /**
      * La otra parte ya lo ha leído.
      */
-    public function leido(): static
+    public function read(): static
     {
         return $this->state(fn (array $attributes) => [
             'read_at' => now(),
@@ -49,7 +49,7 @@ class MessageFactory extends Factory
     /**
      * Lo ha retirado un moderador.
      */
-    public function retirado(): static
+    public function removed(): static
     {
         return $this->state(fn (array $attributes) => [
             'removed_at' => now(),
@@ -57,10 +57,10 @@ class MessageFactory extends Factory
     }
 
     /**
-     * @param  array<string, mixed>  $datos
+     * @param  array<string, mixed>  $data
      */
-    private function propuesta(array $datos): Propuesta
+    private function proposal(array $data): Proposal
     {
-        return Propuesta::query()->whereKey($datos['proposal_id'])->sole();
+        return Proposal::query()->whereKey($data['proposal_id'])->sole();
     }
 }

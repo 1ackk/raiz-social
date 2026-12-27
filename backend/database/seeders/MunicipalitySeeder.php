@@ -2,16 +2,16 @@
 
 namespace Database\Seeders;
 
-use App\Models\Municipio;
+use App\Models\Municipality;
 use Illuminate\Database\Seeder;
 
 /**
  * PROVISIONAL: solo los 45 municipios de la Región de Murcia, para poder probar
  * el registro. T13 carga el listado oficial de toda España.
  */
-class MunicipioSeeder extends Seeder
+class MunicipalitySeeder extends Seeder
 {
-    private const array REGION_DE_MURCIA = [
+    private const array REGION_OF_MURCIA = [
         'Abanilla', 'Abarán', 'Águilas', 'Albudeite', 'Alcantarilla', 'Aledo',
         'Alguazas', 'Alhama de Murcia', 'Archena', 'Beniel', 'Blanca', 'Bullas',
         'Calasparra', 'Campos del Río', 'Caravaca de la Cruz', 'Cartagena',
@@ -25,8 +25,8 @@ class MunicipioSeeder extends Seeder
 
     public function run(): void
     {
-        foreach (self::REGION_DE_MURCIA as $nombre) {
-            Municipio::firstOrCreate(['nombre' => $nombre, 'provincia' => 'Murcia']);
+        foreach (self::REGION_OF_MURCIA as $name) {
+            Municipality::firstOrCreate(['name' => $name, 'province' => 'Murcia']);
         }
     }
 }

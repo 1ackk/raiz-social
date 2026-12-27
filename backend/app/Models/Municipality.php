@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Support\Texto;
-use Database\Factories\MunicipioFactory;
+use Database\Factories\MunicipalityFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,22 +11,22 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property int $id
- * @property string $nombre
- * @property string $nombre_busqueda
- * @property string $provincia
+ * @property string $name
+ * @property string $search_name
+ * @property string $province
  */
-#[Fillable(['nombre', 'provincia'])]
-class Municipio extends Model
+#[Fillable(['name', 'province'])]
+class Municipality extends Model
 {
-    /** @use HasFactory<MunicipioFactory> */
+    /** @use HasFactory<MunicipalityFactory> */
     use HasFactory;
 
     /**
      * Quita tildes, mayúsculas y signos: «L'Alcúdia» pasa a ser «l alcudia».
      */
-    public static function normalizar(string $texto): string
+    public static function normalize(string $text): string
     {
-        return Texto::normalizar($texto);
+        return Texto::normalizar($text);
     }
 
     /**
@@ -34,12 +34,12 @@ class Municipio extends Model
      *
      * @return Attribute<string, string>
      */
-    protected function nombre(): Attribute
+    protected function name(): Attribute
     {
         return Attribute::make(
-            set: fn (string $valor) => [
-                'nombre' => $valor,
-                'nombre_busqueda' => self::normalizar($valor),
+            set: fn (string $value) => [
+                'name' => $value,
+                'search_name' => self::normalize($value),
             ],
         );
     }

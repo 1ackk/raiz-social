@@ -4,8 +4,8 @@ namespace App\Http\Requests;
 
 use App\Enums\EstadoListing;
 use App\Enums\TipoListing;
-use App\Models\EspecieInvasora;
-use App\Models\Planta;
+use App\Models\InvasiveSpecies;
+use App\Models\Plant;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
@@ -31,14 +31,14 @@ class ProponerIntercambioRequest extends FormRequest
         return [
             'planta_ofrecida_id' => [
                 'bail', 'required_without:listing_ofrecido_id', 'prohibits:listing_ofrecido_id', 'nullable', 'integer',
-                Rule::exists('plantas', 'id')->where('user_id', $usuarioId)->whereNull('deleted_at'),
+                Rule::exists('plants', 'id')->where('user_id', $usuarioId)->whereNull('deleted_at'),
             ],
             'listing_ofrecido_id' => [
                 'bail', 'required_without:planta_ofrecida_id', 'prohibits:planta_ofrecida_id', 'nullable', 'integer',
                 Rule::exists('listings', 'id')
                     ->where('user_id', $usuarioId)
-                    ->where('estado', EstadoListing::Activo->value)
-                    ->where('tipo', TipoListing::Ofrezco->value),
+                    ->where('status', EstadoListing::Activo->value)
+                    ->where('type', TipoListing::Ofrezco->value),
             ],
             'mensaje' => ['nullable', 'string', 'max:500'],
         ];
@@ -58,10 +58,10 @@ class ProponerIntercambioRequest extends FormRequest
                     return;
                 }
 
-                $planta = Planta::query()->findOrFail($this->integer('planta_ofrecida_id'));
+                $planta = Plant::query()->findOrFail($this->integer('planta_ofrecida_id'));
 
-                if (EspecieInvasora::incluye($planta->especie)) {
-                    $validator->errors()->add('planta_ofrecida_id', EspecieInvasora::MENSAJE);
+                if (InvasiveSpecies::includes($planta->species)) {
+                    $validator->errors()->add('planta_ofrecida_id', InvasiveSpecies::MESSAGE);
                 }
             },
         ];

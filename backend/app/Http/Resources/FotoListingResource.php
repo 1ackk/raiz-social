@@ -2,12 +2,12 @@
 
 namespace App\Http\Resources;
 
-use App\Models\FotoListing;
+use App\Models\ListingPhoto;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin FotoListing
+ * @mixin ListingPhoto
  */
 class FotoListingResource extends JsonResource
 {

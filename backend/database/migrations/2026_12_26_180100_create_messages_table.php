@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::create('messages', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('proposal_id')->constrained('propuestas')->restrictOnDelete();
+            $table->foreignId('proposal_id')->constrained('proposals')->restrictOnDelete();
             $table->foreignId('author_id')->constrained('users')->restrictOnDelete();
             // Máximo 1000 caracteres: lo valida la API
             $table->text('body');

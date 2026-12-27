@@ -13,15 +13,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('municipios', function (Blueprint $table) {
+        Schema::create('municipalities', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre', 100);
+            $table->string('name', 100);
             // El nombre sin tildes ni mayúsculas, para el autocompletado
-            $table->string('nombre_busqueda', 100)->index();
-            $table->string('provincia', 60);
+            $table->string('search_name', 100)->index();
+            $table->string('province', 60);
             $table->timestamps();
 
-            $table->unique(['nombre', 'provincia']);
+            $table->unique(['name', 'province']);
         });
     }
 
@@ -30,6 +30,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('municipios');
+        Schema::dropIfExists('municipalities');
     }
 };

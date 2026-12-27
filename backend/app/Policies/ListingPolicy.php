@@ -14,11 +14,11 @@ class ListingPolicy
      */
     public function ver(?User $usuario, Listing $listing): Response
     {
-        if ($listing->usuario->estaSuspendido()) {
+        if ($listing->user->isSuspended()) {
             return Response::denyAsNotFound();
         }
 
-        if ($listing->estado === EstadoListing::Retirado && $usuario?->id !== $listing->user_id) {
+        if ($listing->status === EstadoListing::Retirado && $usuario?->id !== $listing->user_id) {
             return Response::denyAsNotFound();
         }
 
@@ -37,7 +37,7 @@ class ListingPolicy
      */
     public function proponer(User $usuario, Listing $listing): Response
     {
-        if ($listing->usuario->estaSuspendido()) {
+        if ($listing->user->isSuspended()) {
             return Response::denyAsNotFound();
         }
 

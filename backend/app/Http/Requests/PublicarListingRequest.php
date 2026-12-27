@@ -19,7 +19,7 @@ class PublicarListingRequest extends FormRequest
             'tipo' => ['required', Rule::enum(TipoListing::class)],
             'formato' => ['required', Rule::enum(FormatoListing::class)],
             'especie' => ['bail', 'required', 'string', 'max:120', new EspecieNoInvasora],
-            'tipo_planta_id' => ['bail', 'required', 'integer', 'exists:tipos_planta,id'],
+            'tipo_planta_id' => ['bail', 'required', 'integer', 'exists:plant_types,id'],
             'descripcion' => ['required', 'string', 'max:1000'],
             'fotos' => ['bail', 'required', 'array', 'max:5'],
             // El tipo se mira en el contenido, no en la extensión. Tamaño en kilobytes

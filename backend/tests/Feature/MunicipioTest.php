@@ -1,11 +1,11 @@
 <?php
 
-use App\Models\Municipio;
-use Database\Seeders\MunicipioSeeder;
+use App\Models\Municipality;
+use Database\Seeders\MunicipalitySeeder;
 
 test('busca sin distinguir tildes ni mayúsculas', function (string $buscar) {
-    $aguilas = Municipio::factory()->create(['nombre' => 'Águilas']);
-    Municipio::factory()->create(['nombre' => 'Lorca']);
+    $aguilas = Municipality::factory()->create(['name' => 'Águilas']);
+    Municipality::factory()->create(['name' => 'Lorca']);
 
     $this->getJson('/api/municipios?'.http_build_query(['buscar' => $buscar]))
         ->assertOk()
@@ -16,7 +16,7 @@ test('busca sin distinguir tildes ni mayúsculas', function (string $buscar) {
 
 test('pone primero los que empiezan por el texto buscado', function () {
     foreach (['Alhama de Murcia', 'Murcia', 'Lorca'] as $nombre) {
-        Municipio::factory()->create(['nombre' => $nombre]);
+        Municipality::factory()->create(['name' => $nombre]);
     }
 
     $this->getJson('/api/municipios?buscar=mur')
@@ -25,7 +25,7 @@ test('pone primero los que empiezan por el texto buscado', function () {
 });
 
 test('devuelve 20 como máximo', function () {
-    Municipio::factory()->count(21)->create();
+    Municipality::factory()->count(21)->create();
 
     $this->getJson('/api/municipios?buscar=municipio')->assertOk()->assertJsonCount(20, 'data');
 });
@@ -37,8 +37,8 @@ test('exige al menos dos letras o números', function (string $consulta) {
 })->with(['', '?buscar=m', '?buscar=%25%25', '?buscar[]=murcia']);
 
 test('el seeder provisional carga la Región de Murcia y se puede repetir', function () {
-    $this->seed(MunicipioSeeder::class);
-    $this->seed(MunicipioSeeder::class);
+    $this->seed(MunicipalitySeeder::class);
+    $this->seed(MunicipalitySeeder::class);
 
-    expect(Municipio::count())->toBe(45);
+    expect(Municipality::count())->toBe(45);
 });

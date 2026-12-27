@@ -15,9 +15,9 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            MunicipioSeeder::class,
-            TipoPlantaSeeder::class,
-            EspecieInvasoraSeeder::class,
+            MunicipalitySeeder::class,
+            PlantTypeSeeder::class,
+            InvasiveSpeciesSeeder::class,
         ]);
     }
 }

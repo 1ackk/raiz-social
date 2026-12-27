@@ -17,8 +17,14 @@ class RegistroController extends Controller
      */
     public function store(RegistroRequest $request): JsonResponse
     {
-        $usuario = new User($request->safe()->except('acepta_privacidad'));
-        $usuario->privacidad_aceptada_at = now();
+        $usuario = new User([
+            'name' => $request->validated('nombre'),
+            'email' => $request->validated('email'),
+            'password' => $request->validated('password'),
+            'birth_date' => $request->validated('fecha_nacimiento'),
+            'municipality_id' => $request->validated('municipio_id'),
+        ]);
+        $usuario->privacy_accepted_at = now();
 
         try {
             $usuario->save();

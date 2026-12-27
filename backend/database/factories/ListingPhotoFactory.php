@@ -2,14 +2,14 @@
 
 namespace Database\Factories;
 
-use App\Models\FotoListing;
 use App\Models\Listing;
+use App\Models\ListingPhoto;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<FotoListing>
+ * @extends Factory<ListingPhoto>
  */
-class FotoListingFactory extends Factory
+class ListingPhotoFactory extends Factory
 {
     /**
      * @return array<string, mixed>
@@ -18,7 +18,7 @@ class FotoListingFactory extends Factory
     {
         return [
             'listing_id' => Listing::factory(),
-            'ruta' => 'listings/prueba.webp',
+            'path' => 'listings/prueba.webp',
         ];
     }
 }

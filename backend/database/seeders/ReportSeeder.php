@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Municipio;
+use App\Models\Municipality;
 use App\Models\Report;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -18,13 +18,13 @@ class ReportSeeder extends Seeder
     public function run(): void
     {
         // Un municipio real, para no crear otros inventados
-        $municipio = Municipio::firstOrFail();
+        $municipality = Municipality::firstOrFail();
 
-        $usuarios = User::factory()->count(2)->create(['municipio_id' => $municipio->id]);
+        $users = User::factory()->count(2)->create(['municipality_id' => $municipality->id]);
 
         Report::factory()->count(5)->create([
-            'reporter_id' => $usuarios[0]->id,
-            'reported_user_id' => $usuarios[1]->id,
+            'reporter_id' => $users[0]->id,
+            'reported_user_id' => $users[1]->id,
         ]);
     }
 }

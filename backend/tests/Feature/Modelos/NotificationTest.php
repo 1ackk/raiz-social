@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Propuesta;
+use App\Models\Proposal;
 use App\Models\User;
 use Database\Factories\NotificationFactory;
 use Database\Seeders\DatabaseSeeder;
@@ -15,12 +15,12 @@ test('un usuario ve sus avisos y no los de otros', function () {
 
     expect($usuario->notifications->modelKeys())->toBe([$aviso->id])
         ->and($aviso->notifiable->is($usuario))->toBeTrue()
-        ->and($aviso->refresh()->data)->toHaveKeys(['texto', 'propuesta_id']);
+        ->and($aviso->refresh()->data)->toHaveKeys(['text', 'proposal_id']);
 });
 
 test('al leer un aviso deja de contar como no leído', function () {
     $usuario = User::factory()->create();
-    NotificationFactory::new()->leida()->create(['notifiable_id' => $usuario->id]);
+    NotificationFactory::new()->read()->create(['notifiable_id' => $usuario->id]);
     $aviso = NotificationFactory::new()->create(['notifiable_id' => $usuario->id]);
 
     expect($usuario->unreadNotifications()->count())->toBe(1);
@@ -33,15 +33,15 @@ test('al leer un aviso deja de contar como no leído', function () {
 
 test('el seeder avisa al dueño del listing, sin inventar municipios', function () {
     $this->seed(DatabaseSeeder::class);
-    $municipios = DB::table('municipios')->count();
+    $municipios = DB::table('municipalities')->count();
 
     $this->seed(NotificationSeeder::class);
 
-    $propuesta = Propuesta::sole();
+    $propuesta = Proposal::sole();
     $sinLeer = DatabaseNotification::query()->whereNull('read_at')->sole();
 
     $this->assertDatabaseCount('notifications', 2);
-    $this->assertDatabaseCount('municipios', $municipios);
+    $this->assertDatabaseCount('municipalities', $municipios);
     expect($sinLeer->notifiable_id)->toEqual($propuesta->listing->user_id)
-        ->and($sinLeer->data['propuesta_id'])->toBe($propuesta->id);
+        ->and($sinLeer->data['proposal_id'])->toBe($propuesta->id);
 });

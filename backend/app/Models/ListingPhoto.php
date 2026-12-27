@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Database\Factories\FotoListingFactory;
+use Database\Factories\ListingPhotoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,18 +11,18 @@ use Illuminate\Support\Facades\Storage;
 /**
  * @property int $id
  * @property int $listing_id
- * @property string $ruta
+ * @property string $path
  */
-#[Fillable(['ruta'])]
-class FotoListing extends Model
+#[Fillable(['path'])]
+class ListingPhoto extends Model
 {
-    /** @use HasFactory<FotoListingFactory> */
+    /** @use HasFactory<ListingPhotoFactory> */
     use HasFactory;
 
-    protected $table = 'fotos_listing';
+    protected $table = 'listing_photos';
 
     public function url(): string
     {
-        return Storage::disk('public')->url($this->ruta);
+        return Storage::disk('public')->url($this->path);
     }
 }

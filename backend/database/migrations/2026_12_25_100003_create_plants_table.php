@@ -11,13 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('plantas', function (Blueprint $table) {
+        Schema::create('plants', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
-            $table->string('nombre', 60);
-            $table->string('especie', 120);
+            $table->string('name', 60);
+            $table->string('species', 120);
             // Dentro del disco «public»: plantas/xxxx.webp
-            $table->string('foto');
+            $table->string('photo');
             $table->timestamps();
             // Borrado lógico: las propuestas ya cerradas siguen mostrando la planta
             $table->softDeletes();
@@ -29,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('plantas');
+        Schema::dropIfExists('plants');
     }
 };

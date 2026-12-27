@@ -65,10 +65,10 @@ test('no se puede borrar a un usuario que tiene reportes', function () {
 
 test('el seeder crea los reportes sin inventar municipios', function () {
     $this->seed(DatabaseSeeder::class);
-    $municipios = DB::table('municipios')->count();
+    $municipios = DB::table('municipalities')->count();
 
     $this->seed(ReportSeeder::class);
 
     $this->assertDatabaseCount('reports', 5);
-    $this->assertDatabaseCount('municipios', $municipios);
+    $this->assertDatabaseCount('municipalities', $municipios);
 });

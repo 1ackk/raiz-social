@@ -1,11 +1,11 @@
 <?php
 
-use App\Models\Municipio;
+use App\Models\Municipality;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
 beforeEach(function () {
-    $this->municipio = Municipio::factory()->create(['nombre' => 'Murcia']);
+    $this->municipio = Municipality::factory()->create(['name' => 'Murcia']);
 
     $this->datos = [
         'nombre' => 'Lucía Martínez',
@@ -40,7 +40,7 @@ test('crea la cuenta, inicia sesión y devuelve el usuario propio', function () 
         'created_at' => now()->toJSON(),
     ]]);
 
-    expect($usuario->privacidad_aceptada_at->equalTo(now()))->toBeTrue();
+    expect($usuario->privacy_accepted_at->equalTo(now()))->toBeTrue();
 
     $this->assertAuthenticatedAs($usuario, 'web');
 
@@ -61,7 +61,7 @@ test('guarda la contraseña cifrada', function () {
 test('nadie puede registrarse como moderador', function () {
     $this->postJson('/api/registro', [...$this->datos, 'rol' => 'moderador'])->assertCreated();
 
-    expect(User::sole()->rol)->toBe('usuario');
+    expect(User::sole()->role)->toBe('usuario');
 });
 
 test('rechaza a los menores de 14 años y explica el motivo', function () {

@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Propuesta;
+use App\Models\Proposal;
 use App\Models\Rating;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RatingSeeder;
@@ -9,29 +9,29 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 test('una valoración conoce el intercambio, a su autor y al valorado', function () {
-    $propuesta = Propuesta::factory()->completada()->create();
+    $propuesta = Proposal::factory()->completed()->create();
     $valoracion = Rating::factory()->create(['proposal_id' => $propuesta->id])->refresh();
 
     expect($valoracion->proposal->is($propuesta))->toBeTrue()
-        ->and($valoracion->author->is($propuesta->proponente))->toBeTrue()
-        ->and($valoracion->ratedUser->is($propuesta->listing->usuario))->toBeTrue()
+        ->and($valoracion->author->is($propuesta->proposer))->toBeTrue()
+        ->and($valoracion->ratedUser->is($propuesta->listing->user))->toBeTrue()
         ->and($valoracion->stars)->toBeInt()->toBeBetween(1, 5);
 });
 
 test('las dos partes se pueden valorar', function () {
-    $propuesta = Propuesta::factory()->completada()->create();
+    $propuesta = Proposal::factory()->completed()->create();
     $delProponente = Rating::factory()->create(['proposal_id' => $propuesta->id]);
-    $delPropietario = Rating::factory()->delPropietario()->create(['proposal_id' => $propuesta->id]);
+    $delPropietario = Rating::factory()->fromOwner()->create(['proposal_id' => $propuesta->id]);
 
     expect($propuesta->ratings)->toHaveCount(2)
-        ->and($propuesta->proponente->writtenRatings->modelKeys())->toBe([$delProponente->id])
-        ->and($propuesta->proponente->receivedRatings->modelKeys())->toBe([$delPropietario->id])
-        ->and($propuesta->listing->usuario->writtenRatings->modelKeys())->toBe([$delPropietario->id])
-        ->and($propuesta->listing->usuario->receivedRatings->modelKeys())->toBe([$delProponente->id]);
+        ->and($propuesta->proposer->writtenRatings->modelKeys())->toBe([$delProponente->id])
+        ->and($propuesta->proposer->receivedRatings->modelKeys())->toBe([$delPropietario->id])
+        ->and($propuesta->listing->user->writtenRatings->modelKeys())->toBe([$delPropietario->id])
+        ->and($propuesta->listing->user->receivedRatings->modelKeys())->toBe([$delProponente->id]);
 });
 
 test('nadie puede valorar dos veces el mismo intercambio', function () {
-    $propuesta = Propuesta::factory()->completada()->create();
+    $propuesta = Proposal::factory()->completed()->create();
     Rating::factory()->create(['proposal_id' => $propuesta->id]);
 
     // En una transacción: si no, el error dejaría inservible la del propio test
@@ -57,12 +57,12 @@ test('no se puede borrar un intercambio valorado', function () {
 
 test('el seeder crea las valoraciones sin inventar datos de referencia', function () {
     $this->seed(DatabaseSeeder::class);
-    $municipios = DB::table('municipios')->count();
-    $tipos = DB::table('tipos_planta')->count();
+    $municipios = DB::table('municipalities')->count();
+    $tipos = DB::table('plant_types')->count();
 
     $this->seed(RatingSeeder::class);
 
     $this->assertDatabaseCount('ratings', 6);
-    $this->assertDatabaseCount('municipios', $municipios);
-    $this->assertDatabaseCount('tipos_planta', $tipos);
+    $this->assertDatabaseCount('municipalities', $municipios);
+    $this->assertDatabaseCount('plant_types', $tipos);
 });

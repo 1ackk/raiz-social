@@ -27,10 +27,13 @@ class ListingController extends Controller
      */
     public function propios(FiltrarMisListingsRequest $request): AnonymousResourceCollection
     {
-        $filtros = array_filter($request->validated());
+        $filtros = array_filter([
+            'status' => $request->validated('estado'),
+            'type' => $request->validated('tipo'),
+        ]);
 
         $listings = $request->user()->listings()
-            ->with(Listing::RELACIONES)
+            ->with(Listing::RELATIONS)
             ->where($filtros)
             ->latest()
             ->latest('id')
@@ -44,7 +47,7 @@ class ListingController extends Controller
     {
         Gate::authorize('ver', $listing);
 
-        return new ListingResource($listing->load(Listing::RELACIONES));
+        return new ListingResource($listing->load(Listing::RELATIONS));
     }
 
     /**
@@ -61,8 +64,14 @@ class ListingController extends Controller
             }
 
             $listing = DB::transaction(function () use ($request, $rutas) {
-                $listing = $request->user()->listings()->create($request->safe()->except('fotos'));
-                $listing->fotos()->createMany(array_map(fn (string $ruta) => ['ruta' => $ruta], $rutas));
+                $listing = $request->user()->listings()->create([
+                    'type' => $request->validated('tipo'),
+                    'format' => $request->validated('formato'),
+                    'species' => $request->validated('especie'),
+                    'plant_type_id' => $request->validated('tipo_planta_id'),
+                    'description' => $request->validated('descripcion'),
+                ]);
+                $listing->photos()->createMany(array_map(fn (string $ruta) => ['path' => $ruta], $rutas));
 
                 return $listing;
             });
@@ -73,7 +82,7 @@ class ListingController extends Controller
             throw $e;
         }
 
-        return (new ListingResource($listing->load(Listing::RELACIONES)))->response()->setStatusCode(201);
+        return (new ListingResource($listing->load(Listing::RELATIONS)))->response()->setStatusCode(201);
     }
 
     /**
@@ -87,20 +96,20 @@ class ListingController extends Controller
             // Bloquea la fila: a la vez se puede estar aceptando una propuesta
             $listing = Listing::query()->lockForUpdate()->findOrFail($listing->id);
 
-            if ($listing->estado !== EstadoListing::Activo) {
+            if ($listing->status !== EstadoListing::Activo) {
                 throw ErrorDeNegocio::listingNoActivo();
             }
 
-            $listing->estado = EstadoListing::Retirado;
+            $listing->status = EstadoListing::Retirado;
             $listing->save();
 
-            $listing->propuestas()
-                ->where('estado', EstadoPropuesta::Pendiente)
-                ->update(['estado' => EstadoPropuesta::Rechazada]);
+            $listing->proposals()
+                ->where('status', EstadoPropuesta::Pendiente)
+                ->update(['status' => EstadoPropuesta::Rechazada]);
 
             return $listing;
         });
 
-        return new ListingResource($listing->load(Listing::RELACIONES));
+        return new ListingResource($listing->load(Listing::RELATIONS));
     }
 }

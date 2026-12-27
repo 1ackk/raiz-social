@@ -1,9 +1,9 @@
 <?php
 
 use App\Http\Middleware\ComprobarCuentaActiva;
-use App\Models\FotoListing;
 use App\Models\Listing;
-use App\Models\TipoPlanta;
+use App\Models\ListingPhoto;
+use App\Models\PlantType;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Route as Ruta;
@@ -54,14 +54,14 @@ test('un error interno no enseña detalles en producción', function () {
 
 test('si falla la base de datos al publicar no quedan fotos sueltas', function () {
     Storage::fake('public');
-    FotoListing::creating(fn () => throw new RuntimeException('Fallo de la base de datos'));
+    ListingPhoto::creating(fn () => throw new RuntimeException('Fallo de la base de datos'));
 
     $this->actingAs(User::factory()->create())
         ->postJson('/api/listings', [
             'tipo' => 'ofrezco',
             'formato' => 'esqueje',
             'especie' => 'Monstera deliciosa',
-            'tipo_planta_id' => TipoPlanta::factory()->create()->id,
+            'tipo_planta_id' => PlantType::factory()->create()->id,
             'descripcion' => 'Esqueje enraizado en agua.',
             'fotos' => [UploadedFile::fake()->image('foto.jpg')],
         ])
