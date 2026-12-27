@@ -9,7 +9,7 @@ use App\Http\Requests\FiltrarPropuestasRequest;
 use App\Http\Requests\ProponerIntercambioRequest;
 use App\Http\Resources\PropuestaResource;
 use App\Models\Listing;
-use App\Models\Propuesta;
+use App\Models\Proposal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -29,17 +29,17 @@ class PropuestaController extends Controller
         $bandeja = $request->validated('bandeja');
         $estado = $request->validated('estado');
 
-        $enviadas = fn (Builder $consulta) => $consulta->where('proponente_id', $usuarioId);
+        $enviadas = fn (Builder $consulta) => $consulta->where('proposer_id', $usuarioId);
         $recibidas = fn (Builder $consulta) => $consulta->whereRelation('listing', 'user_id', $usuarioId);
 
-        $propuestas = Propuesta::query()
-            ->with(Propuesta::RELACIONES)
+        $propuestas = Proposal::query()
+            ->with(Proposal::RELATIONS)
             ->where(match ($bandeja) {
                 'enviadas' => $enviadas,
                 'recibidas' => $recibidas,
                 default => fn (Builder $consulta) => $consulta->where($enviadas)->orWhere($recibidas),
             })
-            ->when($estado, fn (Builder $consulta) => $consulta->where('estado', $estado))
+            ->when($estado, fn (Builder $consulta) => $consulta->where('status', $estado))
             ->latest()
             ->latest('id')
             ->paginate(self::POR_PAGINA)
@@ -48,11 +48,11 @@ class PropuestaController extends Controller
         return PropuestaResource::collection($propuestas);
     }
 
-    public function show(Propuesta $propuesta): PropuestaResource
+    public function show(Proposal $propuesta): PropuestaResource
     {
         Gate::authorize('ver', $propuesta);
 
-        return new PropuestaResource($propuesta->load(Propuesta::RELACIONES));
+        return new PropuestaResource($propuesta->load(Proposal::RELATIONS));
     }
 
     /**
@@ -64,26 +64,30 @@ class PropuestaController extends Controller
             // Bloquea la fila: si llegan dos propuestas a la vez, la segunda espera y ve la primera
             $listing = Listing::query()->lockForUpdate()->findOrFail($listing->id);
 
-            if ($listing->estado !== EstadoListing::Activo) {
+            if ($listing->status !== EstadoListing::Activo) {
                 throw ErrorDeNegocio::listingNoDisponible();
             }
 
-            $existente = $listing->propuestas()
-                ->where('proponente_id', $request->user()->id)
-                ->where('estado', EstadoPropuesta::Pendiente)
+            $existente = $listing->proposals()
+                ->where('proposer_id', $request->user()->id)
+                ->where('status', EstadoPropuesta::Pendiente)
                 ->first();
 
             if ($existente !== null) {
                 throw ErrorDeNegocio::propuestaDuplicada($existente->id);
             }
 
-            $propuesta = $listing->propuestas()->make($request->validated());
-            $propuesta->proponente()->associate($request->user());
+            $propuesta = $listing->proposals()->make([
+                'offered_plant_id' => $request->validated('planta_ofrecida_id'),
+                'offered_listing_id' => $request->validated('listing_ofrecido_id'),
+                'message' => $request->validated('mensaje'),
+            ]);
+            $propuesta->proposer()->associate($request->user());
             $propuesta->save();
 
             return $propuesta;
         });
 
-        return (new PropuestaResource($propuesta->load(Propuesta::RELACIONES)))->response()->setStatusCode(201);
+        return (new PropuestaResource($propuesta->load(Proposal::RELATIONS)))->response()->setStatusCode(201);
     }
 }

@@ -43,7 +43,7 @@ class SesionController extends Controller
         $usuario = $guard->getLastAttempted();
 
         // Después de la contraseña: a quien no la sabe no se le dice que está suspendida
-        if ($usuario->estaSuspendido()) {
+        if ($usuario->isSuspended()) {
             throw ErrorDeNegocio::cuentaSuspendida();
         }
 

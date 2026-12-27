@@ -33,16 +33,16 @@ test('con sesión devuelve el usuario sin datos sensibles', function () {
         ->assertOk()
         ->assertExactJson(['data' => [
             'id' => $usuario->id,
-            'nombre' => $usuario->nombre,
+            'nombre' => $usuario->name,
             'email' => $usuario->email,
-            'fecha_nacimiento' => $usuario->fecha_nacimiento->toDateString(),
+            'fecha_nacimiento' => $usuario->birth_date->toDateString(),
             'rol' => 'usuario',
             'foto_url' => null,
             'descripcion' => null,
             'municipio' => [
-                'id' => $usuario->municipio->id,
-                'nombre' => $usuario->municipio->nombre,
-                'provincia' => $usuario->municipio->provincia,
+                'id' => $usuario->municipality->id,
+                'nombre' => $usuario->municipality->name,
+                'provincia' => $usuario->municipality->province,
             ],
             'reputacion' => ['media' => null, 'intercambios_completados' => 0],
             'notificaciones_no_leidas' => 0,

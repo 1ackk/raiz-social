@@ -2,12 +2,12 @@
 
 namespace App\Http\Resources;
 
-use App\Models\Municipio;
+use App\Models\Municipality;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin Municipio
+ * @mixin Municipality
  */
 class MunicipioResource extends JsonResource
 {
@@ -18,8 +18,8 @@ class MunicipioResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'nombre' => $this->nombre,
-            'provincia' => $this->provincia,
+            'nombre' => $this->name,
+            'provincia' => $this->province,
         ];
     }
 }

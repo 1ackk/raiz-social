@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Municipio;
+use App\Models\Municipality;
 use Illuminate\Foundation\Http\FormRequest;
 
 class BuscarMunicipiosRequest extends FormRequest
@@ -14,7 +14,7 @@ class BuscarMunicipiosRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         if (is_string($this->input('buscar'))) {
-            $this->merge(['buscar' => Municipio::normalizar($this->input('buscar'))]);
+            $this->merge(['buscar' => Municipality::normalize($this->input('buscar'))]);
         }
     }
 

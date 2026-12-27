@@ -20,7 +20,7 @@ class UsuarioPublicoResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'nombre' => $this->nombre,
+            'nombre' => $this->name,
             // Fijos hasta que existan el perfil (T32) y las valoraciones (T35)
             'foto_url' => null,
             'reputacion' => ['media' => null, 'intercambios_completados' => 0],

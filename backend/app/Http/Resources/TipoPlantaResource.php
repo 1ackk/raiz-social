@@ -2,12 +2,12 @@
 
 namespace App\Http\Resources;
 
-use App\Models\TipoPlanta;
+use App\Models\PlantType;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin TipoPlanta
+ * @mixin PlantType
  */
 class TipoPlantaResource extends JsonResource
 {
@@ -18,7 +18,7 @@ class TipoPlantaResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'nombre' => $this->nombre,
+            'nombre' => $this->name,
         ];
     }
 }

@@ -2,8 +2,6 @@
 
 Proyecto intermodular de DAW · Red social de intercambio de esquejes · Versión 2.0
 
-> **Pendiente de acuerdo.** Los nombres en inglés difieren de los que usa hoy el código. Esta versión describe la base de datos a la que se llega con la T11, una vez que lo acuerde el equipo.
-
 ## 1. Alcance
 
 Este modelo recoge los datos que necesitan las historias HU-01 a HU-14 del [Product Backlog](../BACKLOG.md) y el [contrato de la API](api.md). Tiene 12 entidades en seis bloques:
@@ -45,201 +43,199 @@ Los nombres siguen las convenciones de Laravel: tablas en inglés y en plural, `
 
 **Los valores siguen en español** (`ofrezco`, `pendiente`, `moderador`), porque son los que fija el contrato de la API. También siguen en español las rutas y los campos JSON: el modelo cambia cómo se guardan los datos, no lo que recibe el frontend.
 
-La columna «Nombre actual» indica cómo se llama hoy cada campo en las migraciones provisionales. «Igual» significa que no cambia, y «nuevo», que hay que crearlo.
-
 ## 4. Entidades
 
 ### 4.1. users
 
-Persona registrada. Es la entidad central: casi todo pertenece a un usuario o relaciona a dos. Conserva el nombre actual. Historias: HU-01, HU-02, HU-11, HU-13.
+Persona registrada. Es la entidad central: casi todo pertenece a un usuario o relaciona a dos. Historias: HU-01, HU-02, HU-11, HU-13.
 
-| Atributo | Tipo | Clave | Nulo | Nombre actual | Descripción |
-|---|---|---|---|---|---|
-| `id` | bigint | PK | NN | igual | Identificador. |
-| `name` | varchar(60) |  | NN | `nombre` | Nombre público. Puede repetirse. |
-| `email` | varchar(255) | U | NN | igual | Correo para iniciar sesión. Solo lo ve su dueño. |
-| `email_verified_at` | timestamp |  | NULL | igual | Lo trae Laravel. El backlog no pide verificar el correo. |
-| `password` | varchar(255) |  | NN | igual | Contraseña cifrada con hash; nunca en claro. |
-| `birth_date` | date |  | NN | `fecha_nacimiento` | Para comprobar los 14 años cumplidos. |
-| `municipality_id` | bigint | FK | NN | `municipio_id` | Municipio del usuario y, por tanto, de sus listings. |
-| `role` | varchar(20) |  | NN | `rol` | `usuario` o `moderador`. |
-| `photo` | varchar(255) |  | NULL | nuevo | Ruta de la foto de perfil. |
-| `bio` | varchar(500) |  | NULL | nuevo | Descripción del perfil. |
-| `privacy_accepted_at` | timestamp |  | NN | `privacidad_aceptada_at` | Cuándo aceptó la política de privacidad. |
-| `suspended_at` | timestamp |  | NULL | `suspendido_at` | Con fecha, la cuenta está suspendida. |
-| `remember_token` | varchar(100) |  | NULL | igual | Lo usa Laravel para la sesión. |
-| `created_at` | timestamp |  | NULL | igual | Alta de la fila. La rellena Laravel. |
-| `updated_at` | timestamp |  | NULL | igual | Último cambio. La rellena Laravel. |
+| Atributo | Tipo | Clave | Nulo | Descripción |
+|---|---|---|---|---|
+| `id` | bigint | PK | NN | Identificador. |
+| `name` | varchar(60) |  | NN | Nombre público. Puede repetirse. |
+| `email` | varchar(255) | U | NN | Correo para iniciar sesión. Solo lo ve su dueño. |
+| `email_verified_at` | timestamp |  | NULL | Lo trae Laravel. El backlog no pide verificar el correo. |
+| `password` | varchar(255) |  | NN | Contraseña cifrada con hash; nunca en claro. |
+| `birth_date` | date |  | NN | Para comprobar los 14 años cumplidos. |
+| `municipality_id` | bigint | FK | NN | Municipio del usuario y, por tanto, de sus listings. |
+| `role` | varchar(20) |  | NN | `usuario` o `moderador`. |
+| `photo` | varchar(255) |  | NULL | Ruta de la foto de perfil. |
+| `bio` | varchar(500) |  | NULL | Descripción del perfil. |
+| `privacy_accepted_at` | timestamp |  | NN | Cuándo aceptó la política de privacidad. |
+| `suspended_at` | timestamp |  | NULL | Con fecha, la cuenta está suspendida. |
+| `remember_token` | varchar(100) |  | NULL | Lo usa Laravel para la sesión. |
+| `created_at` | timestamp |  | NULL | Alta de la fila. La rellena Laravel. |
+| `updated_at` | timestamp |  | NULL | Último cambio. La rellena Laravel. |
 
 ### 4.2. municipalities
 
-Listado oficial de municipios. Permite filtrar por zona sin guardar direcciones. Tabla actual: `municipios`. Historias: HU-01, HU-04.
+Listado oficial de municipios. Permite filtrar por zona sin guardar direcciones. Historias: HU-01, HU-04.
 
-| Atributo | Tipo | Clave | Nulo | Nombre actual | Descripción |
-|---|---|---|---|---|---|
-| `id` | bigint | PK | NN | igual | Identificador. |
-| `name` | varchar(100) | U* | NN | `nombre` | Nombre oficial. |
-| `search_name` | varchar(100) |  | NN | `nombre_busqueda` | Nombre sin tildes ni mayúsculas, para buscar. |
-| `province` | varchar(60) | U* | NN | `provincia` | Provincia. |
-| `created_at` | timestamp |  | NULL | igual | Alta de la fila. La rellena Laravel. |
-| `updated_at` | timestamp |  | NULL | igual | Último cambio. La rellena Laravel. |
+| Atributo | Tipo | Clave | Nulo | Descripción |
+|---|---|---|---|---|
+| `id` | bigint | PK | NN | Identificador. |
+| `name` | varchar(100) | U* | NN | Nombre oficial. |
+| `search_name` | varchar(100) |  | NN | Nombre sin tildes ni mayúsculas, para buscar. |
+| `province` | varchar(60) | U* | NN | Provincia. |
+| `created_at` | timestamp |  | NULL | Alta de la fila. La rellena Laravel. |
+| `updated_at` | timestamp |  | NULL | Último cambio. La rellena Laravel. |
 
 ### 4.3. plant_types
 
-Clases de planta con las que se filtra (interior, cactus y suculentas…). Tabla actual: `tipos_planta`. Historias: HU-03, HU-04.
+Clases de planta con las que se filtra (interior, cactus y suculentas…). Historias: HU-03, HU-04.
 
-| Atributo | Tipo | Clave | Nulo | Nombre actual | Descripción |
-|---|---|---|---|---|---|
-| `id` | bigint | PK | NN | igual | Identificador. |
-| `name` | varchar(60) | U | NN | `nombre` | Nombre visible. |
-| `created_at` | timestamp |  | NULL | igual | Alta de la fila. La rellena Laravel. |
-| `updated_at` | timestamp |  | NULL | igual | Último cambio. La rellena Laravel. |
+| Atributo | Tipo | Clave | Nulo | Descripción |
+|---|---|---|---|---|
+| `id` | bigint | PK | NN | Identificador. |
+| `name` | varchar(60) | U | NN | Nombre visible. |
+| `created_at` | timestamp |  | NULL | Alta de la fila. La rellena Laravel. |
+| `updated_at` | timestamp |  | NULL | Último cambio. La rellena Laravel. |
 
 ### 4.4. invasive_species
 
-Catálogo de especies exóticas invasoras (RD 630/2013) que no se pueden intercambiar. Tabla actual: `especies_invasoras`. Historias: HU-03, HU-06.
+Catálogo de especies exóticas invasoras (RD 630/2013) que no se pueden intercambiar. Historias: HU-03, HU-06.
 
-| Atributo | Tipo | Clave | Nulo | Nombre actual | Descripción |
-|---|---|---|---|---|---|
-| `id` | bigint | PK | NN | igual | Identificador. |
-| `scientific_name` | varchar(120) | U | NN | `nombre_cientifico` | Nombre científico. |
-| `synonyms` | json |  | NN | `sinonimos` | Otros nombres científicos. |
-| `common_names` | json |  | NN | `nombres_comunes` | Nombres populares. |
-| `exceptions` | json |  | NN | `excepciones` | Nombres parecidos que sí se permiten. |
-| `created_at` | timestamp |  | NULL | igual | Alta de la fila. La rellena Laravel. |
-| `updated_at` | timestamp |  | NULL | igual | Último cambio. La rellena Laravel. |
+| Atributo | Tipo | Clave | Nulo | Descripción |
+|---|---|---|---|---|
+| `id` | bigint | PK | NN | Identificador. |
+| `scientific_name` | varchar(120) | U | NN | Nombre científico. |
+| `synonyms` | json |  | NN | Otros nombres científicos. |
+| `common_names` | json |  | NN | Nombres populares. |
+| `exceptions` | json |  | NN | Nombres parecidos que sí se permiten. |
+| `created_at` | timestamp |  | NULL | Alta de la fila. La rellena Laravel. |
+| `updated_at` | timestamp |  | NULL | Último cambio. La rellena Laravel. |
 
 ### 4.5. plants
 
-Planta de «Mi jardín». Se puede ofrecer a cambio en una propuesta. Tabla actual: `plantas`. Historias: HU-05, HU-06, HU-11.
+Planta de «Mi jardín». Se puede ofrecer a cambio en una propuesta. Historias: HU-05, HU-06, HU-11.
 
-| Atributo | Tipo | Clave | Nulo | Nombre actual | Descripción |
-|---|---|---|---|---|---|
-| `id` | bigint | PK | NN | igual | Identificador. |
-| `user_id` | bigint | FK | NN | igual | Dueño. |
-| `name` | varchar(60) |  | NN | `nombre` | Nombre que le da su dueño. |
-| `species` | varchar(120) |  | NN | `especie` | Especie, en texto libre. |
-| `photo` | varchar(255) |  | NN | `foto` | Ruta de la foto. |
-| `created_at` | timestamp |  | NULL | igual | Alta de la fila. La rellena Laravel. |
-| `updated_at` | timestamp |  | NULL | igual | Último cambio. La rellena Laravel. |
-| `deleted_at` | timestamp |  | NULL | igual | Borrado lógico: las propuestas cerradas siguen mostrando la planta. |
+| Atributo | Tipo | Clave | Nulo | Descripción |
+|---|---|---|---|---|
+| `id` | bigint | PK | NN | Identificador. |
+| `user_id` | bigint | FK | NN | Dueño. |
+| `name` | varchar(60) |  | NN | Nombre que le da su dueño. |
+| `species` | varchar(120) |  | NN | Especie, en texto libre. |
+| `photo` | varchar(255) |  | NN | Ruta de la foto. |
+| `created_at` | timestamp |  | NULL | Alta de la fila. La rellena Laravel. |
+| `updated_at` | timestamp |  | NULL | Último cambio. La rellena Laravel. |
+| `deleted_at` | timestamp |  | NULL | Borrado lógico: las propuestas cerradas siguen mostrando la planta. |
 
 ### 4.6. listings
 
-Anuncio «ofrezco» o «busco» de una planta, un esqueje o una semilla. Conserva el nombre actual. Historias: HU-03, HU-04.
+Anuncio «ofrezco» o «busco» de una planta, un esqueje o una semilla. Historias: HU-03, HU-04.
 
-| Atributo | Tipo | Clave | Nulo | Nombre actual | Descripción |
-|---|---|---|---|---|---|
-| `id` | bigint | PK | NN | igual | Identificador. |
-| `user_id` | bigint | FK | NN | igual | Quien publica. Su municipio es el del listing. |
-| `plant_type_id` | bigint | FK | NN | `tipo_planta_id` | Tipo de planta. |
-| `type` | varchar(20) |  | NN | `tipo` | `ofrezco` o `busco`. |
-| `format` | varchar(20) |  | NN | `formato` | `planta`, `esqueje` o `semilla`. |
-| `species` | varchar(120) |  | NN | `especie` | Especie, en texto libre. |
-| `description` | text |  | NN | `descripcion` | Hasta 1000 caracteres, límite que valida la API. |
-| `status` | varchar(20) |  | NN | `estado` | `activo`, `reservado`, `completado` o `retirado`. |
-| `created_at` | timestamp |  | NULL | igual | Alta de la fila. La rellena Laravel. |
-| `updated_at` | timestamp |  | NULL | igual | Último cambio. La rellena Laravel. |
+| Atributo | Tipo | Clave | Nulo | Descripción |
+|---|---|---|---|---|
+| `id` | bigint | PK | NN | Identificador. |
+| `user_id` | bigint | FK | NN | Quien publica. Su municipio es el del listing. |
+| `plant_type_id` | bigint | FK | NN | Tipo de planta. |
+| `type` | varchar(20) |  | NN | `ofrezco` o `busco`. |
+| `format` | varchar(20) |  | NN | `planta`, `esqueje` o `semilla`. |
+| `species` | varchar(120) |  | NN | Especie, en texto libre. |
+| `description` | text |  | NN | Hasta 1000 caracteres, límite que valida la API. |
+| `status` | varchar(20) |  | NN | `activo`, `reservado`, `completado` o `retirado`. |
+| `created_at` | timestamp |  | NULL | Alta de la fila. La rellena Laravel. |
+| `updated_at` | timestamp |  | NULL | Último cambio. La rellena Laravel. |
 
 ### 4.7. listing_photos
 
-Fotos de un listing, de 1 a 5. Tabla actual: `fotos_listing`. Historias: HU-03.
+Fotos de un listing, de 1 a 5. Historias: HU-03.
 
-| Atributo | Tipo | Clave | Nulo | Nombre actual | Descripción |
-|---|---|---|---|---|---|
-| `id` | bigint | PK | NN | igual | Identificador. |
-| `listing_id` | bigint | FK | NN | igual | Listing al que pertenece. |
-| `path` | varchar(255) |  | NN | `ruta` | Ruta del archivo WebP. |
-| `created_at` | timestamp |  | NULL | igual | Alta de la fila. La rellena Laravel. |
-| `updated_at` | timestamp |  | NULL | igual | Último cambio. La rellena Laravel. |
+| Atributo | Tipo | Clave | Nulo | Descripción |
+|---|---|---|---|---|
+| `id` | bigint | PK | NN | Identificador. |
+| `listing_id` | bigint | FK | NN | Listing al que pertenece. |
+| `path` | varchar(255) |  | NN | Ruta del archivo WebP. |
+| `created_at` | timestamp |  | NULL | Alta de la fila. La rellena Laravel. |
+| `updated_at` | timestamp |  | NULL | Último cambio. La rellena Laravel. |
 
 ### 4.8. proposals
 
-Propuesta de intercambio sobre un listing y, si se acepta, el propio intercambio. Tabla actual: `propuestas`. Historias: HU-06, HU-07, HU-08.
+Propuesta de intercambio sobre un listing y, si se acepta, el propio intercambio. Historias: HU-06, HU-07, HU-08.
 
-| Atributo | Tipo | Clave | Nulo | Nombre actual | Descripción |
-|---|---|---|---|---|---|
-| `id` | bigint | PK | NN | igual | Identificador. |
-| `listing_id` | bigint | FK | NN | igual | Listing que se quiere conseguir. Su dueño recibe la propuesta. |
-| `proposer_id` | bigint | FK | NN | `proponente_id` | Quien propone. |
-| `offered_plant_id` | bigint | FK | NULL | `planta_ofrecida_id` | Planta que se da a cambio. |
-| `offered_listing_id` | bigint | FK | NULL | `listing_ofrecido_id` | Listing que se da a cambio. |
-| `message` | varchar(500) |  | NULL | `mensaje` | Mensaje opcional. |
-| `status` | varchar(20) |  | NN | `estado` | `pendiente`, `aceptada`, `rechazada`, `completada` o `cancelada`. |
-| `accepted_at` | timestamp |  | NULL | nuevo | Cuándo se aceptó. |
-| `owner_confirmed_at` | timestamp |  | NULL | nuevo | Cuándo confirmó el dueño del listing. |
-| `proposer_confirmed_at` | timestamp |  | NULL | nuevo | Cuándo confirmó quien propuso. |
-| `completed_at` | timestamp |  | NULL | nuevo | Cuándo confirmó la segunda parte. |
-| `cancelled_at` | timestamp |  | NULL | nuevo | Cuándo se canceló. |
-| `cancelled_by_id` | bigint | FK | NULL | nuevo | Quién canceló. |
-| `created_at` | timestamp |  | NULL | igual | Alta de la fila. La rellena Laravel. |
-| `updated_at` | timestamp |  | NULL | igual | Último cambio. La rellena Laravel. |
+| Atributo | Tipo | Clave | Nulo | Descripción |
+|---|---|---|---|---|
+| `id` | bigint | PK | NN | Identificador. |
+| `listing_id` | bigint | FK | NN | Listing que se quiere conseguir. Su dueño recibe la propuesta. |
+| `proposer_id` | bigint | FK | NN | Quien propone. |
+| `offered_plant_id` | bigint | FK | NULL | Planta que se da a cambio. |
+| `offered_listing_id` | bigint | FK | NULL | Listing que se da a cambio. |
+| `message` | varchar(500) |  | NULL | Mensaje opcional. |
+| `status` | varchar(20) |  | NN | `pendiente`, `aceptada`, `rechazada`, `completada` o `cancelada`. |
+| `accepted_at` | timestamp |  | NULL | Cuándo se aceptó. |
+| `owner_confirmed_at` | timestamp |  | NULL | Cuándo confirmó el dueño del listing. |
+| `proposer_confirmed_at` | timestamp |  | NULL | Cuándo confirmó quien propuso. |
+| `completed_at` | timestamp |  | NULL | Cuándo confirmó la segunda parte. |
+| `cancelled_at` | timestamp |  | NULL | Cuándo se canceló. |
+| `cancelled_by_id` | bigint | FK | NULL | Quién canceló. |
+| `created_at` | timestamp |  | NULL | Alta de la fila. La rellena Laravel. |
+| `updated_at` | timestamp |  | NULL | Último cambio. La rellena Laravel. |
 
 ### 4.9. ratings
 
-Valoración que cada parte deja a la otra tras completar el intercambio. Tabla nueva. Historias: HU-09, HU-11.
+Valoración que cada parte deja a la otra tras completar el intercambio. Historias: HU-09, HU-11.
 
-| Atributo | Tipo | Clave | Nulo | Nombre actual | Descripción |
-|---|---|---|---|---|---|
-| `id` | bigint | PK | NN | nuevo | Identificador. |
-| `proposal_id` | bigint | FK, U* | NN | nuevo | Intercambio valorado. |
-| `author_id` | bigint | FK, U* | NN | nuevo | Quien valora. |
-| `rated_user_id` | bigint | FK | NN | nuevo | La otra parte. |
-| `stars` | tinyint |  | NN | nuevo | De 1 a 5. |
-| `comment` | varchar(500) |  | NULL | nuevo | Comentario opcional. |
-| `created_at` | timestamp |  | NULL | nuevo | Alta de la fila. La rellena Laravel. |
-| `updated_at` | timestamp |  | NULL | nuevo | Último cambio. La rellena Laravel. |
+| Atributo | Tipo | Clave | Nulo | Descripción |
+|---|---|---|---|---|
+| `id` | bigint | PK | NN | Identificador. |
+| `proposal_id` | bigint | FK, U* | NN | Intercambio valorado. |
+| `author_id` | bigint | FK, U* | NN | Quien valora. |
+| `rated_user_id` | bigint | FK | NN | La otra parte. |
+| `stars` | tinyint |  | NN | De 1 a 5. |
+| `comment` | varchar(500) |  | NULL | Comentario opcional. |
+| `created_at` | timestamp |  | NULL | Alta de la fila. La rellena Laravel. |
+| `updated_at` | timestamp |  | NULL | Último cambio. La rellena Laravel. |
 
 ### 4.10. messages
 
-Mensaje del chat entre las dos partes de una propuesta. Tabla nueva. Historias: HU-14.
+Mensaje del chat entre las dos partes de una propuesta. Historias: HU-14.
 
-| Atributo | Tipo | Clave | Nulo | Nombre actual | Descripción |
-|---|---|---|---|---|---|
-| `id` | bigint | PK | NN | nuevo | Identificador. |
-| `proposal_id` | bigint | FK | NN | nuevo | Propuesta de la conversación. |
-| `author_id` | bigint | FK | NN | nuevo | Quien lo envía. |
-| `body` | text |  | NN | nuevo | Hasta 1000 caracteres, límite que valida la API. |
-| `read_at` | timestamp |  | NULL | nuevo | Cuándo lo leyó la otra parte. |
-| `removed_at` | timestamp |  | NULL | nuevo | Con fecha, un moderador lo ha retirado y su texto no se muestra. |
-| `created_at` | timestamp |  | NULL | nuevo | Alta de la fila. La rellena Laravel. |
-| `updated_at` | timestamp |  | NULL | nuevo | Último cambio. La rellena Laravel. |
+| Atributo | Tipo | Clave | Nulo | Descripción |
+|---|---|---|---|---|
+| `id` | bigint | PK | NN | Identificador. |
+| `proposal_id` | bigint | FK | NN | Propuesta de la conversación. |
+| `author_id` | bigint | FK | NN | Quien lo envía. |
+| `body` | text |  | NN | Hasta 1000 caracteres, límite que valida la API. |
+| `read_at` | timestamp |  | NULL | Cuándo lo leyó la otra parte. |
+| `removed_at` | timestamp |  | NULL | Con fecha, un moderador lo ha retirado y su texto no se muestra. |
+| `created_at` | timestamp |  | NULL | Alta de la fila. La rellena Laravel. |
+| `updated_at` | timestamp |  | NULL | Último cambio. La rellena Laravel. |
 
 ### 4.11. notifications
 
-Avisos del centro de notificaciones. Es la tabla estándar de Laravel. Tabla nueva. Historias: HU-10, HU-13.
+Avisos del centro de notificaciones. Es la tabla estándar de Laravel. Historias: HU-10, HU-13.
 
-| Atributo | Tipo | Clave | Nulo | Nombre actual | Descripción |
-|---|---|---|---|---|---|
-| `id` | uuid | PK | NN | nuevo | Identificador. |
-| `type` | varchar(255) |  | NN | nuevo | Clase de aviso. |
-| `notifiable_type` | varchar(255) |  | NN | nuevo | Lo exige Laravel. Aquí siempre es un usuario. |
-| `notifiable_id` | bigint | FK lógica | NN | nuevo | Usuario que recibe el aviso. |
-| `data` | text |  | NN | nuevo | Contenido en JSON: texto y propuesta relacionada. |
-| `read_at` | timestamp |  | NULL | nuevo | Cuándo se leyó. |
-| `created_at` | timestamp |  | NULL | nuevo | Alta de la fila. La rellena Laravel. |
-| `updated_at` | timestamp |  | NULL | nuevo | Último cambio. La rellena Laravel. |
+| Atributo | Tipo | Clave | Nulo | Descripción |
+|---|---|---|---|---|
+| `id` | uuid | PK | NN | Identificador. |
+| `type` | varchar(255) |  | NN | Clase de aviso. |
+| `notifiable_type` | varchar(255) |  | NN | Lo exige Laravel. Aquí siempre es un usuario. |
+| `notifiable_id` | bigint | FK lógica | NN | Usuario que recibe el aviso. |
+| `data` | text |  | NN | Contenido en JSON: texto y propuesta relacionada. |
+| `read_at` | timestamp |  | NULL | Cuándo se leyó. |
+| `created_at` | timestamp |  | NULL | Alta de la fila. La rellena Laravel. |
+| `updated_at` | timestamp |  | NULL | Último cambio. La rellena Laravel. |
 
 ### 4.12. reports
 
-Reporte de un listing, un usuario o un mensaje, con su resolución. Tabla nueva. Historias: HU-12, HU-13.
+Reporte de un listing, un usuario o un mensaje, con su resolución. Historias: HU-12, HU-13.
 
-| Atributo | Tipo | Clave | Nulo | Nombre actual | Descripción |
-|---|---|---|---|---|---|
-| `id` | bigint | PK | NN | nuevo | Identificador. |
-| `reporter_id` | bigint | FK | NN | nuevo | Quien reporta. |
-| `reported_type` | varchar(20) |  | NN | nuevo | `listing`, `usuario` o `mensaje`. |
-| `reported_id` | bigint | FK lógica | NN | nuevo | Identificador de lo reportado, según `reported_type`. |
-| `reported_user_id` | bigint | FK | NN | nuevo | Persona responsable: el usuario reportado, o el autor del listing o mensaje. |
-| `reason` | varchar(30) |  | NN | nuevo | `spam`, `fraude`, `contenido_inapropiado`, `acoso`, `especie_prohibida` u `otro`. |
-| `details` | varchar(500) |  | NULL | nuevo | Explicación opcional. |
-| `status` | varchar(20) |  | NN | nuevo | `pendiente` o `resuelto`. |
-| `action` | varchar(20) |  | NULL | nuevo | `retirar_contenido`, `avisar`, `suspender`, `descartar` o `sin_objeto`. |
-| `resolution_note` | varchar(1000) |  | NULL | nuevo | Nota del moderador. Obligatoria al resolver. |
-| `moderator_id` | bigint | FK | NULL | nuevo | Moderador que lo resolvió. |
-| `resolved_at` | timestamp |  | NULL | nuevo | Cuándo se resolvió. |
-| `created_at` | timestamp |  | NULL | nuevo | Alta de la fila. La rellena Laravel. |
-| `updated_at` | timestamp |  | NULL | nuevo | Último cambio. La rellena Laravel. |
+| Atributo | Tipo | Clave | Nulo | Descripción |
+|---|---|---|---|---|
+| `id` | bigint | PK | NN | Identificador. |
+| `reporter_id` | bigint | FK | NN | Quien reporta. |
+| `reported_type` | varchar(20) |  | NN | `listing`, `usuario` o `mensaje`. |
+| `reported_id` | bigint | FK lógica | NN | Identificador de lo reportado, según `reported_type`. |
+| `reported_user_id` | bigint | FK | NN | Persona responsable: el usuario reportado, o el autor del listing o mensaje. |
+| `reason` | varchar(30) |  | NN | `spam`, `fraude`, `contenido_inapropiado`, `acoso`, `especie_prohibida` u `otro`. |
+| `details` | varchar(500) |  | NULL | Explicación opcional. |
+| `status` | varchar(20) |  | NN | `pendiente` o `resuelto`. |
+| `action` | varchar(20) |  | NULL | `retirar_contenido`, `avisar`, `suspender`, `descartar` o `sin_objeto`. |
+| `resolution_note` | varchar(1000) |  | NULL | Nota del moderador. Obligatoria al resolver. |
+| `moderator_id` | bigint | FK | NULL | Moderador que lo resolvió. |
+| `resolved_at` | timestamp |  | NULL | Cuándo se resolvió. |
+| `created_at` | timestamp |  | NULL | Alta de la fila. La rellena Laravel. |
+| `updated_at` | timestamp |  | NULL | Último cambio. La rellena Laravel. |
 
 ## 5. Relaciones
 

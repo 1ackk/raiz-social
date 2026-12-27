@@ -36,7 +36,7 @@ class RegistroRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', Password::defaults()],
             'fecha_nacimiento' => ['bail', 'required', 'date_format:Y-m-d', "before_or_equal:{$nacidoComoTarde}"],
-            'municipio_id' => ['bail', 'required', 'integer', 'exists:municipios,id'],
+            'municipio_id' => ['bail', 'required', 'integer', 'exists:municipalities,id'],
             'acepta_privacidad' => ['required', 'accepted'],
         ];
     }

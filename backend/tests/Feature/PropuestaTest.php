@@ -3,20 +3,20 @@
 use App\Enums\EstadoListing;
 use App\Enums\EstadoPropuesta;
 use App\Enums\TipoListing;
-use App\Models\FotoListing;
 use App\Models\Listing;
-use App\Models\Planta;
-use App\Models\Propuesta;
+use App\Models\ListingPhoto;
+use App\Models\Plant;
+use App\Models\Proposal;
 use App\Models\User;
-use Database\Seeders\EspecieInvasoraSeeder;
+use Database\Seeders\InvasiveSpeciesSeeder;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     Storage::fake('public');
 
     $this->usuario = User::factory()->create();
-    $this->listing = Listing::factory()->has(FotoListing::factory(), 'fotos')->create();
-    $this->planta = Planta::factory()->create(['user_id' => $this->usuario->id]);
+    $this->listing = Listing::factory()->has(ListingPhoto::factory(), 'photos')->create();
+    $this->planta = Plant::factory()->create(['user_id' => $this->usuario->id]);
     $this->ruta = "/api/listings/{$this->listing->id}/propuestas";
 });
 
@@ -25,10 +25,10 @@ test('propone un intercambio con una planta de su jardín', function () {
         ->postJson($this->ruta, ['planta_ofrecida_id' => $this->planta->id, 'mensaje' => '¿Te interesa?'])
         ->assertCreated();
 
-    $propuesta = Propuesta::sole();
+    $propuesta = Proposal::sole();
     $persona = fn (User $usuario) => [
         'id' => $usuario->id,
-        'nombre' => $usuario->nombre,
+        'nombre' => $usuario->name,
         'foto_url' => null,
         'reputacion' => ['media' => null, 'intercambios_completados' => 0],
     ];
@@ -51,7 +51,7 @@ test('propone un intercambio con una planta de su jardín', function () {
             'especie' => 'Epipremnum aureum',
             'foto_url' => Storage::disk('public')->url('plantas/prueba.webp'),
         ],
-        'propietario' => $persona($this->listing->usuario),
+        'propietario' => $persona($this->listing->user),
         'proponente' => $persona($this->usuario),
         'confirmaciones' => ['propietario' => false, 'proponente' => false],
         'puede_valorar' => false,
@@ -66,7 +66,7 @@ test('propone un intercambio con una planta de su jardín', function () {
 });
 
 test('propone un intercambio con un listing suyo y sin mensaje', function () {
-    $ofrecido = Listing::factory()->for($this->usuario, 'usuario')->has(FotoListing::factory(), 'fotos')->create(['especie' => 'Hedera helix']);
+    $ofrecido = Listing::factory()->for($this->usuario, 'user')->has(ListingPhoto::factory(), 'photos')->create(['species' => 'Hedera helix']);
 
     $this->actingAs($this->usuario)
         ->postJson($this->ruta, ['listing_ofrecido_id' => $ofrecido->id])
@@ -86,7 +86,7 @@ test('hay que ofrecer una planta o un listing, y solo una cosa', function () {
         ->assertUnprocessable()
         ->assertOnlyJsonValidationErrors(['planta_ofrecida_id', 'listing_ofrecido_id']);
 
-    $ofrecido = Listing::factory()->for($this->usuario, 'usuario')->create();
+    $ofrecido = Listing::factory()->for($this->usuario, 'user')->create();
 
     $this->postJson($this->ruta, ['planta_ofrecida_id' => $this->planta->id, 'listing_ofrecido_id' => $ofrecido->id])
         ->assertUnprocessable()
@@ -97,7 +97,7 @@ test('hay que ofrecer una planta o un listing, y solo una cosa', function () {
 });
 
 test('no se puede ofrecer una planta de otra persona ni una borrada', function () {
-    $ajena = Planta::factory()->create();
+    $ajena = Plant::factory()->create();
     $this->planta->delete();
 
     foreach ([$ajena, $this->planta] as $planta) {
@@ -117,20 +117,20 @@ test('solo se puede ofrecer un listing propio, activo y de ofrezco', function (C
         ->assertOnlyJsonValidationErrors('listing_ofrecido_id');
 })->with([
     'de otra persona' => [fn () => ['user_id' => User::factory()]],
-    'reservado' => [fn () => ['estado' => EstadoListing::Reservado]],
-    'de busco' => [fn () => ['tipo' => TipoListing::Busco]],
+    'reservado' => [fn () => ['status' => EstadoListing::Reservado]],
+    'de busco' => [fn () => ['type' => TipoListing::Busco]],
 ]);
 
 test('no se puede ofrecer una planta invasora', function () {
-    $this->seed(EspecieInvasoraSeeder::class);
-    $this->planta->update(['especie' => 'Ailanthus altissima']);
+    $this->seed(InvasiveSpeciesSeeder::class);
+    $this->planta->update(['species' => 'Ailanthus altissima']);
 
     $this->actingAs($this->usuario)
         ->postJson($this->ruta, ['planta_ofrecida_id' => $this->planta->id])
         ->assertUnprocessable()
         ->assertOnlyJsonValidationErrors(['planta_ofrecida_id' => 'especies exóticas invasoras']);
 
-    expect(Propuesta::count())->toBe(0);
+    expect(Proposal::count())->toBe(0);
 });
 
 test('el mensaje tiene 500 caracteres como máximo', function () {
@@ -141,14 +141,14 @@ test('el mensaje tiene 500 caracteres como máximo', function () {
 });
 
 test('no se puede proponer en un listing propio', function () {
-    $this->actingAs($this->listing->usuario)
+    $this->actingAs($this->listing->user)
         ->postJson($this->ruta, [])
         ->assertForbidden()
         ->assertJsonPath('message', 'No puedes proponerte un intercambio a ti mismo.');
 });
 
 test('no se puede proponer en el listing de una cuenta suspendida', function () {
-    $this->listing->usuario->forceFill(['suspendido_at' => now()])->save();
+    $this->listing->user->forceFill(['suspended_at' => now()])->save();
 
     $this->actingAs($this->usuario)
         ->postJson($this->ruta, ['planta_ofrecida_id' => $this->planta->id])
@@ -156,7 +156,7 @@ test('no se puede proponer en el listing de una cuenta suspendida', function () 
 });
 
 test('avisa si el listing ya no está disponible', function (EstadoListing $estado) {
-    $this->listing->forceFill(['estado' => $estado])->save();
+    $this->listing->forceFill(['status' => $estado])->save();
 
     $this->actingAs($this->usuario)
         ->postJson($this->ruta, ['planta_ofrecida_id' => $this->planta->id])
@@ -165,7 +165,7 @@ test('avisa si el listing ya no está disponible', function (EstadoListing $esta
 })->with([EstadoListing::Reservado, EstadoListing::Completado, EstadoListing::Retirado]);
 
 test('no deja tener dos propuestas pendientes para el mismo listing y enlaza la existente', function () {
-    $existente = Propuesta::factory()->for($this->listing)->create(['proponente_id' => $this->usuario->id]);
+    $existente = Proposal::factory()->for($this->listing)->create(['proposer_id' => $this->usuario->id]);
 
     $this->actingAs($this->usuario)
         ->postJson($this->ruta, ['planta_ofrecida_id' => $this->planta->id])
@@ -176,14 +176,14 @@ test('no deja tener dos propuestas pendientes para el mismo listing y enlaza la 
             'propuesta_id' => $existente->id,
         ]);
 
-    expect(Propuesta::count())->toBe(1);
+    expect(Proposal::count())->toBe(1);
 });
 
 test('se puede proponer si la pendiente es de otra persona o la mía se rechazó', function () {
-    Propuesta::factory()->for($this->listing)->create();
-    Propuesta::factory()->for($this->listing)->create([
-        'proponente_id' => $this->usuario->id,
-        'estado' => EstadoPropuesta::Rechazada,
+    Proposal::factory()->for($this->listing)->create();
+    Proposal::factory()->for($this->listing)->create([
+        'proposer_id' => $this->usuario->id,
+        'status' => EstadoPropuesta::Rechazada,
     ]);
 
     $this->actingAs($this->usuario)
@@ -192,7 +192,7 @@ test('se puede proponer si la pendiente es de otra persona o la mía se rechazó
 });
 
 test('las rutas de propuestas necesitan sesión', function () {
-    $propuesta = Propuesta::factory()->create();
+    $propuesta = Proposal::factory()->create();
 
     $this->postJson($this->ruta, [])->assertUnauthorized();
     $this->getJson('/api/propuestas')->assertUnauthorized();
@@ -200,9 +200,9 @@ test('las rutas de propuestas necesitan sesión', function () {
 });
 
 test('lista mis propuestas por bandeja, de la más reciente a la más antigua', function () {
-    $enviada = Propuesta::factory()->create(['proponente_id' => $this->usuario->id, 'created_at' => now()->subDay()]);
-    $recibida = Propuesta::factory()->for(Listing::factory()->for($this->usuario, 'usuario'))->create();
-    Propuesta::factory()->create();
+    $enviada = Proposal::factory()->create(['proposer_id' => $this->usuario->id, 'created_at' => now()->subDay()]);
+    $recibida = Proposal::factory()->for(Listing::factory()->for($this->usuario, 'user'))->create();
+    Proposal::factory()->create();
 
     $this->actingAs($this->usuario);
 
@@ -212,9 +212,9 @@ test('lista mis propuestas por bandeja, de la más reciente a la más antigua', 
 });
 
 test('filtra mis propuestas por estado sin mezclar las de otros', function () {
-    $mia = Propuesta::factory()->create(['proponente_id' => $this->usuario->id, 'estado' => EstadoPropuesta::Rechazada]);
-    Propuesta::factory()->create(['proponente_id' => $this->usuario->id]);
-    Propuesta::factory()->create(['estado' => EstadoPropuesta::Rechazada]);
+    $mia = Proposal::factory()->create(['proposer_id' => $this->usuario->id, 'status' => EstadoPropuesta::Rechazada]);
+    Proposal::factory()->create(['proposer_id' => $this->usuario->id]);
+    Proposal::factory()->create(['status' => EstadoPropuesta::Rechazada]);
 
     $this->actingAs($this->usuario)
         ->getJson('/api/propuestas?estado=rechazada')
@@ -227,9 +227,9 @@ test('filtra mis propuestas por estado sin mezclar las de otros', function () {
 });
 
 test('solo las dos partes pueden ver una propuesta', function () {
-    $propuesta = Propuesta::factory()->for($this->listing)->create();
+    $propuesta = Proposal::factory()->for($this->listing)->create();
 
-    foreach ([$propuesta->proponente, $this->listing->usuario] as $parte) {
+    foreach ([$propuesta->proposer, $this->listing->user] as $parte) {
         $this->actingAs($parte)->getJson("/api/propuestas/{$propuesta->id}")->assertOk()->assertJsonPath('data.id', $propuesta->id);
     }
 
@@ -240,7 +240,7 @@ test('solo las dos partes pueden ver una propuesta', function () {
 });
 
 test('la propuesta sigue mostrando una planta borrada después', function () {
-    $propuesta = Propuesta::factory()->create(['proponente_id' => $this->usuario->id, 'planta_ofrecida_id' => $this->planta->id]);
+    $propuesta = Proposal::factory()->create(['proposer_id' => $this->usuario->id, 'offered_plant_id' => $this->planta->id]);
     $this->planta->delete();
 
     $this->actingAs($this->usuario)

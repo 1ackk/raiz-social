@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BuscarMunicipiosRequest;
 use App\Http\Resources\MunicipioResource;
-use App\Models\Municipio;
+use App\Models\Municipality;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class MunicipioController extends Controller
@@ -16,10 +16,10 @@ class MunicipioController extends Controller
     {
         $buscar = $request->validated('buscar');
 
-        $municipios = Municipio::query()
-            ->where('nombre_busqueda', 'like', "%{$buscar}%")
-            ->orderByRaw('case when nombre_busqueda like ? then 0 else 1 end', ["{$buscar}%"])
-            ->orderBy('nombre_busqueda')
+        $municipios = Municipality::query()
+            ->where('search_name', 'like', "%{$buscar}%")
+            ->orderByRaw('case when search_name like ? then 0 else 1 end', ["{$buscar}%"])
+            ->orderBy('search_name')
             ->orderBy('id')
             ->limit(20)
             ->get();
