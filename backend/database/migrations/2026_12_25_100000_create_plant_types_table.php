@@ -11,9 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('tipos_planta', function (Blueprint $table) {
+        Schema::create('plant_types', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre', 60)->unique();
+            $table->string('name', 60)->unique();
             $table->timestamps();
         });
     }
@@ -23,6 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('tipos_planta');
+        Schema::dropIfExists('plant_types');
     }
 };

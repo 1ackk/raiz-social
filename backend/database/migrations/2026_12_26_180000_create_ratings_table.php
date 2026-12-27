@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('ratings', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('proposal_id')->constrained('propuestas')->restrictOnDelete();
+            $table->foreignId('proposal_id')->constrained('proposals')->restrictOnDelete();
             $table->foreignId('author_id')->constrained('users')->restrictOnDelete();
             // La otra parte. Se guarda para calcular su reputación con una consulta sencilla
             $table->foreignId('rated_user_id')->constrained('users')->restrictOnDelete();

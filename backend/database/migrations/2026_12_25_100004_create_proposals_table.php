@@ -11,16 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('propuestas', function (Blueprint $table) {
+        Schema::create('proposals', function (Blueprint $table) {
             $table->id();
             $table->foreignId('listing_id')->constrained('listings')->restrictOnDelete();
-            $table->foreignId('proponente_id')->constrained('users')->restrictOnDelete();
+            $table->foreignId('proposer_id')->constrained('users')->restrictOnDelete();
             // Se ofrece a cambio una cosa u otra, nunca las dos
-            $table->foreignId('planta_ofrecida_id')->nullable()->constrained('plantas')->restrictOnDelete();
-            $table->foreignId('listing_ofrecido_id')->nullable()->constrained('listings')->restrictOnDelete();
-            $table->string('mensaje', 500)->nullable();
+            $table->foreignId('offered_plant_id')->nullable()->constrained('plants')->restrictOnDelete();
+            $table->foreignId('offered_listing_id')->nullable()->constrained('listings')->restrictOnDelete();
+            $table->string('message', 500)->nullable();
             // Sin UNIQUE de listing y proponente: tras un rechazo se puede volver a proponer
-            $table->string('estado', 20)->default('pendiente');
+            $table->string('status', 20)->default('pendiente');
             // Fechas de cada paso: sin valor mientras no ocurre
             $table->timestamp('accepted_at')->nullable();
             // Doble confirmación: el dueño del listing y quien propuso
@@ -32,8 +32,8 @@ return new class extends Migration
             $table->timestamps();
 
             // «Mis intercambios»: las recibidas y las enviadas, por estado
-            $table->index(['listing_id', 'estado']);
-            $table->index(['proponente_id', 'estado']);
+            $table->index(['listing_id', 'status']);
+            $table->index(['proposer_id', 'status']);
         });
     }
 
@@ -42,6 +42,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('propuestas');
+        Schema::dropIfExists('proposals');
     }
 };
