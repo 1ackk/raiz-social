@@ -16,6 +16,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 ENV COMPOSER_HOME=/tmp/composer
 
+# Tinker (php artisan tinker) es la consola de Laravel: permite probar modelos,
+# relaciones y consultas sin crear una ruta. Guarda su configuración en la carpeta
+# personal del usuario (HOME), pero la de www-data es /var/www, donde no tiene permiso
+# para escribir, y se cerraba con un error. En /tmp sí puede
+ENV HOME=/tmp
+
 RUN cp "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
 COPY local.ini "$PHP_INI_DIR/conf.d/zz-local.ini"
 
