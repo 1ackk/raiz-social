@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+
+/*
+ * Colores y letra de docs/diseno/guia_estilo_RaizSocial.pdf.
+ * Cada color crea sus clases: --color-root → bg-root, text-root, border-root
+ */
+@theme {
+    --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
+    --color-root: #2a4226; /* textos y menú */
+    --color-sprout: #93bc53; /* botones y acentos */
+    --color-sage: #e3ebcb; /* paneles destacados */
+    --color-leaf: #c3dac0; /* bordes y etiquetas */
+    --color-mist: #f4f8ee; /* fondo de página */
+    --color-pending: #f3e3b0;
+    --color-accepted: #cde8b8;
+    --color-rejected: #e9d2cc;
+
+    --color-sprout-light: #a5cb68; /* botones al pasar el ratón */
+}
+
+@layer base {
+    body {
+        @apply bg-mist text-root;
+    }
+
+    h1 {
+        @apply text-[32px] leading-tight font-extrabold;
+    }
+
+    h2 {
+        @apply text-2xl font-extrabold;
+    }
+
+    h3 {
+        @apply text-lg font-bold;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-root;
+    }
+}

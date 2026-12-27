@@ -82,8 +82,6 @@ Es el Trabajo de Fin de Grado (TFG) de Desarrollo Web de un equipo de tres perso
 
 ## 🚀 Puesta en marcha
 
-> La SPA de `frontend/` (T05) aún no está en el repositorio. Hasta entonces, el contenedor `frontend` arranca y espera sin hacer nada.
-
 ### Con Docker (recomendado)
 
 Solo hacen falta Git y Docker Desktop. Se ejecuta todo desde la raíz del repositorio:
@@ -113,7 +111,7 @@ Los pasos 4 y 5 son solo la primera vez. Después basta con `docker compose up -
 | Qué | Dónde |
 |---|---|
 | API | <http://localhost:8000/api/health> debe responder `{"status":"ok","database":"ok"}` |
-| SPA | <http://localhost:5173> (desde T05) |
+| SPA | <http://localhost:5173> |
 | MySQL, por ejemplo con TablePlus | `127.0.0.1`, puerto `3307`; usuario, contraseña y base de datos: `raiz_social` |
 
 ```bash
@@ -184,7 +182,7 @@ Si un PR no toca `backend/` ni `.github/workflows/`, se salta los tests de la AP
 ```
 raiz-social/
 ├── backend/      # API REST con Laravel
-├── frontend/     # SPA React + Vite (pendiente, T05)
+├── frontend/     # SPA React + Vite
 ├── docker/       # Imagen de PHP y configuración de Nginx
 ├── docs/         # Documentación de los hitos, diseño y modelo de datos
 ├── .github/      # Tests automáticos y plantilla de PR
