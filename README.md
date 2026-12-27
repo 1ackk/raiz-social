@@ -175,7 +175,9 @@ En cada PR y en cada cambio de `develop` y `main`, GitHub ejecuta lo mismo contr
 - que ninguna dependencia tenga vulnerabilidades conocidas (`composer audit`);
 - que los tests cubran al menos el 90 % del código de `app/`.
 
-Si un PR no toca `backend/` ni `.github/workflows/`, se salta los tests de la API. Al añadir una ruta pública hay que apuntarla en `tests/Feature/SeguridadTest.php`: si no, el test falla.
+Del frontend comprueba que compila (`npm run build`) y que sus dependencias no tienen vulnerabilidades graves (`npm audit`). Cuando `frontend/package.json` tenga los scripts `lint` y `test`, los ejecutará también, sin tocar nada más.
+
+Cada PR solo comprueba la parte que toca, `backend/` o `frontend/`; si cambia `.github/workflows/`, las dos. Al añadir una ruta pública hay que apuntarla en `tests/Feature/SeguridadTest.php`: si no, el test falla.
 
 ## 📁 Estructura del repositorio
 
