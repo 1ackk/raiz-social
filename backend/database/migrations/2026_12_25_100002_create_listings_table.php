@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * PROVISIONAL: solo tiene lo que necesitan los listings (T22). La completa T11.
+     * Listings «ofrezco» o «busco» y sus fotos (HU-03 y HU-04).
      */
     public function up(): void
     {
@@ -22,6 +22,9 @@ return new class extends Migration
             $table->text('descripcion');
             $table->string('estado', 20)->default('activo');
             $table->timestamps();
+
+            // Explorar: los activos, del más reciente al más antiguo
+            $table->index(['estado', 'created_at']);
         });
 
         Schema::create('fotos_listing', function (Blueprint $table) {
@@ -34,7 +37,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Deshace la migración.
      */
     public function down(): void
     {

@@ -7,7 +7,9 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * PROVISIONAL: la completan T11 y T13. Va antes que la de usuarios, que la referencia.
+     * Municipios, para filtrar por zona sin guardar direcciones (HU-01 y HU-04).
+     *
+     * Va antes que la de usuarios, que la referencia.
      */
     public function up(): void
     {
@@ -24,7 +26,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Deshace la migración.
      */
     public function down(): void
     {

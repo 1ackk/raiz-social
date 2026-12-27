@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * PROVISIONAL: solo tiene los campos que necesitan el registro y el login. La completa T11.
+     * Usuarios (HU-01, HU-02 y HU-11), con las tablas de Laravel para recuperar
+     * la contraseña y guardar las sesiones.
      */
     public function up(): void
     {
@@ -23,6 +24,9 @@ return new class extends Migration
             $table->timestamp('privacidad_aceptada_at');
             // Con fecha, la cuenta está suspendida por un moderador (HU-13)
             $table->timestamp('suspendido_at')->nullable();
+            // Perfil (HU-11). La foto, dentro del disco «public»: usuarios/xxxx.webp
+            $table->string('photo')->nullable();
+            $table->string('bio', 500)->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
@@ -44,7 +48,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Deshace la migración.
      */
     public function down(): void
     {
