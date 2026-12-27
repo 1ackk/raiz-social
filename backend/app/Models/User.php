@@ -16,30 +16,30 @@ use Illuminate\Notifications\Notifiable;
 
 /**
  * @property int $id
- * @property string $nombre
+ * @property string $name
  * @property string $email
  * @property CarbonInterface|null $email_verified_at
  * @property string $password
- * @property CarbonInterface $fecha_nacimiento
- * @property int $municipio_id
- * @property string $rol
- * @property CarbonInterface $privacidad_aceptada_at
- * @property CarbonInterface|null $suspendido_at
+ * @property CarbonInterface $birth_date
+ * @property int $municipality_id
+ * @property string $role
+ * @property CarbonInterface $privacy_accepted_at
+ * @property CarbonInterface|null $suspended_at
  * @property string|null $photo
  * @property string|null $bio
  * @property string|null $remember_token
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
- * @property-read Municipio $municipio
+ * @property-read Municipality $municipality
  * @property-read Collection<int, Listing> $listings
- * @property-read Collection<int, Planta> $plantas
+ * @property-read Collection<int, Plant> $plants
  * @property-read Collection<int, Rating> $writtenRatings
  * @property-read Collection<int, Rating> $receivedRatings
  * @property-read Collection<int, Message> $sentMessages
  * @property-read Collection<int, Report> $sentReports
  * @property-read Collection<int, Report> $receivedReports
  */
-#[Fillable(['nombre', 'email', 'password', 'fecha_nacimiento', 'municipio_id'])]
+#[Fillable(['name', 'email', 'password', 'birth_date', 'municipality_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -52,7 +52,7 @@ class User extends Authenticatable
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'rol' => 'usuario',
+        'role' => 'usuario',
     ];
 
     /**
@@ -65,23 +65,23 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'fecha_nacimiento' => 'date',
-            'privacidad_aceptada_at' => 'datetime',
-            'suspendido_at' => 'datetime',
+            'birth_date' => 'date',
+            'privacy_accepted_at' => 'datetime',
+            'suspended_at' => 'datetime',
         ];
     }
 
-    public function estaSuspendido(): bool
+    public function isSuspended(): bool
     {
-        return $this->suspendido_at !== null;
+        return $this->suspended_at !== null;
     }
 
     /**
-     * @return BelongsTo<Municipio, $this>
+     * @return BelongsTo<Municipality, $this>
      */
-    public function municipio(): BelongsTo
+    public function municipality(): BelongsTo
     {
-        return $this->belongsTo(Municipio::class);
+        return $this->belongsTo(Municipality::class);
     }
 
     /**
@@ -95,11 +95,11 @@ class User extends Authenticatable
     /**
      * Las plantas de «Mi jardín».
      *
-     * @return HasMany<Planta, $this>
+     * @return HasMany<Plant, $this>
      */
-    public function plantas(): HasMany
+    public function plants(): HasMany
     {
-        return $this->hasMany(Planta::class);
+        return $this->hasMany(Plant::class);
     }
 
     /**

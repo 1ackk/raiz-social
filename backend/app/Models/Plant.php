@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Database\Factories\PlantaFactory;
+use Database\Factories\PlantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,26 +15,26 @@ use Illuminate\Support\Facades\Storage;
  *
  * @property int $id
  * @property int $user_id
- * @property string $nombre
- * @property string $especie
- * @property string $foto
- * @property-read User $usuario
+ * @property string $name
+ * @property string $species
+ * @property string $photo
+ * @property-read User $user
  */
-#[Fillable(['nombre', 'especie', 'foto'])]
-class Planta extends Model
+#[Fillable(['name', 'species', 'photo'])]
+class Plant extends Model
 {
-    /** @use HasFactory<PlantaFactory> */
+    /** @use HasFactory<PlantFactory> */
     use HasFactory, SoftDeletes;
 
-    public function fotoUrl(): string
+    public function photoUrl(): string
     {
-        return Storage::disk('public')->url($this->foto);
+        return Storage::disk('public')->url($this->photo);
     }
 
     /**
      * @return BelongsTo<User, $this>
      */
-    public function usuario(): BelongsTo
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }

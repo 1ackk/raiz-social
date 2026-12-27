@@ -17,19 +17,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property int $id
  * @property int $user_id
- * @property int $tipo_planta_id
- * @property TipoListing $tipo
- * @property FormatoListing $formato
- * @property string $especie
- * @property string $descripcion
- * @property EstadoListing $estado
+ * @property int $plant_type_id
+ * @property TipoListing $type
+ * @property FormatoListing $format
+ * @property string $species
+ * @property string $description
+ * @property EstadoListing $status
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
- * @property-read User $usuario
- * @property-read TipoPlanta $tipoPlanta
- * @property-read Collection<int, FotoListing> $fotos
+ * @property-read User $user
+ * @property-read PlantType $plantType
+ * @property-read Collection<int, ListingPhoto> $photos
  */
-#[Fillable(['tipo', 'formato', 'especie', 'tipo_planta_id', 'descripcion'])]
+#[Fillable(['type', 'format', 'species', 'plant_type_id', 'description'])]
 class Listing extends Model
 {
     /** @use HasFactory<ListingFactory> */
@@ -38,7 +38,7 @@ class Listing extends Model
     /**
      * Lo que muestra ListingResource, para cargarlo de una vez.
      */
-    public const array RELACIONES = ['tipoPlanta', 'fotos', 'usuario.municipio'];
+    public const array RELATIONS = ['plantType', 'photos', 'user.municipality'];
 
     /**
      * Valores iniciales, para tenerlos también en el modelo recién creado.
@@ -46,7 +46,7 @@ class Listing extends Model
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'estado' => 'activo',
+        'status' => 'activo',
     ];
 
     /**
@@ -55,43 +55,43 @@ class Listing extends Model
     protected function casts(): array
     {
         return [
-            'tipo' => TipoListing::class,
-            'formato' => FormatoListing::class,
-            'estado' => EstadoListing::class,
+            'type' => TipoListing::class,
+            'format' => FormatoListing::class,
+            'status' => EstadoListing::class,
         ];
     }
 
     /**
      * @return BelongsTo<User, $this>
      */
-    public function usuario(): BelongsTo
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
     /**
-     * @return BelongsTo<TipoPlanta, $this>
+     * @return BelongsTo<PlantType, $this>
      */
-    public function tipoPlanta(): BelongsTo
+    public function plantType(): BelongsTo
     {
-        return $this->belongsTo(TipoPlanta::class);
+        return $this->belongsTo(PlantType::class);
     }
 
     /**
-     * @return HasMany<FotoListing, $this>
+     * @return HasMany<ListingPhoto, $this>
      */
-    public function fotos(): HasMany
+    public function photos(): HasMany
     {
-        return $this->hasMany(FotoListing::class)->orderBy('id');
+        return $this->hasMany(ListingPhoto::class)->orderBy('id');
     }
 
     /**
      * Las propuestas que ha recibido.
      *
-     * @return HasMany<Propuesta, $this>
+     * @return HasMany<Proposal, $this>
      */
-    public function propuestas(): HasMany
+    public function proposals(): HasMany
     {
-        return $this->hasMany(Propuesta::class);
+        return $this->hasMany(Proposal::class);
     }
 }

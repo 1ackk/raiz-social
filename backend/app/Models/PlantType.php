@@ -2,20 +2,20 @@
 
 namespace App\Models;
 
-use Database\Factories\TipoPlantaFactory;
+use Database\Factories\PlantTypeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property int $id
- * @property string $nombre
+ * @property string $name
  */
-#[Fillable(['nombre'])]
-class TipoPlanta extends Model
+#[Fillable(['name'])]
+class PlantType extends Model
 {
-    /** @use HasFactory<TipoPlantaFactory> */
+    /** @use HasFactory<PlantTypeFactory> */
     use HasFactory;
 
-    protected $table = 'tipos_planta';
+    protected $table = 'plant_types';
 }

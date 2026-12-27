@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $comment
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
- * @property-read Propuesta $proposal
+ * @property-read Proposal $proposal
  * @property-read User $author
  * @property-read User $ratedUser
  */
@@ -46,11 +46,11 @@ class Rating extends Model
     /**
      * El intercambio valorado.
      *
-     * @return BelongsTo<Propuesta, $this>
+     * @return BelongsTo<Proposal, $this>
      */
     public function proposal(): BelongsTo
     {
-        return $this->belongsTo(Propuesta::class, 'proposal_id');
+        return $this->belongsTo(Proposal::class, 'proposal_id');
     }
 
     /**

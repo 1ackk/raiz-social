@@ -4,7 +4,7 @@ namespace App\Models;
 
 use App\Enums\EstadoPropuesta;
 use Carbon\CarbonInterface;
-use Database\Factories\PropuestaFactory;
+use Database\Factories\ProposalFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,11 +15,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property int $id
  * @property int $listing_id
- * @property int $proponente_id
- * @property int|null $planta_ofrecida_id
- * @property int|null $listing_ofrecido_id
- * @property string|null $mensaje
- * @property EstadoPropuesta $estado
+ * @property int $proposer_id
+ * @property int|null $offered_plant_id
+ * @property int|null $offered_listing_id
+ * @property string|null $message
+ * @property EstadoPropuesta $status
  * @property CarbonInterface|null $accepted_at
  * @property CarbonInterface|null $owner_confirmed_at
  * @property CarbonInterface|null $proposer_confirmed_at
@@ -28,24 +28,24 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $cancelled_by_id
  * @property CarbonInterface|null $created_at
  * @property-read Listing $listing
- * @property-read User $proponente
- * @property-read Planta|null $plantaOfrecida
- * @property-read Listing|null $listingOfrecido
+ * @property-read User $proposer
+ * @property-read Plant|null $offeredPlant
+ * @property-read Listing|null $offeredListing
  * @property-read User|null $cancelledBy
  * @property-read Collection<int, Rating> $ratings
  * @property-read Collection<int, Message> $messages
  */
-#[Fillable(['planta_ofrecida_id', 'listing_ofrecido_id', 'mensaje'])]
-class Propuesta extends Model
+#[Fillable(['offered_plant_id', 'offered_listing_id', 'message'])]
+class Proposal extends Model
 {
-    /** @use HasFactory<PropuestaFactory> */
+    /** @use HasFactory<ProposalFactory> */
     use HasFactory;
 
     /**
      * Lo que muestra PropuestaResource, para cargarlo de una vez.
      */
-    public const array RELACIONES = [
-        'listing.fotos', 'listing.usuario', 'proponente', 'plantaOfrecida', 'listingOfrecido.fotos',
+    public const array RELATIONS = [
+        'listing.photos', 'listing.user', 'proposer', 'offeredPlant', 'offeredListing.photos',
     ];
 
     /**
@@ -54,7 +54,7 @@ class Propuesta extends Model
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'estado' => 'pendiente',
+        'status' => 'pendiente',
     ];
 
     /**
@@ -63,7 +63,7 @@ class Propuesta extends Model
     protected function casts(): array
     {
         return [
-            'estado' => EstadoPropuesta::class,
+            'status' => EstadoPropuesta::class,
             'accepted_at' => 'datetime',
             'owner_confirmed_at' => 'datetime',
             'proposer_confirmed_at' => 'datetime',
@@ -83,27 +83,27 @@ class Propuesta extends Model
     /**
      * @return BelongsTo<User, $this>
      */
-    public function proponente(): BelongsTo
+    public function proposer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'proponente_id');
+        return $this->belongsTo(User::class, 'proposer_id');
     }
 
     /**
      * Aunque la haya borrado después de «Mi jardín».
      *
-     * @return BelongsTo<Planta, $this>
+     * @return BelongsTo<Plant, $this>
      */
-    public function plantaOfrecida(): BelongsTo
+    public function offeredPlant(): BelongsTo
     {
-        return $this->belongsTo(Planta::class, 'planta_ofrecida_id')->withTrashed();
+        return $this->belongsTo(Plant::class, 'offered_plant_id')->withTrashed();
     }
 
     /**
      * @return BelongsTo<Listing, $this>
      */
-    public function listingOfrecido(): BelongsTo
+    public function offeredListing(): BelongsTo
     {
-        return $this->belongsTo(Listing::class, 'listing_ofrecido_id');
+        return $this->belongsTo(Listing::class, 'offered_listing_id');
     }
 
     /**
