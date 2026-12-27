@@ -31,8 +31,8 @@ class NotificationFactory extends Factory
             'notifiable_type' => User::class,
             'notifiable_id' => User::factory(),
             'data' => [
-                'texto' => 'Pablo Ruiz te propone un intercambio por tu Monstera deliciosa.',
-                'propuesta_id' => null,
+                'text' => 'Pablo Ruiz te propone un intercambio por tu Monstera deliciosa.',
+                'proposal_id' => null,
             ],
         ];
     }
@@ -40,7 +40,7 @@ class NotificationFactory extends Factory
     /**
      * El usuario ya lo ha leído.
      */
-    public function leida(): static
+    public function read(): static
     {
         return $this->state(fn (array $attributes) => [
             'read_at' => now(),

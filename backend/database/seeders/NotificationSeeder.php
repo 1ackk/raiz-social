@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\Municipio;
-use App\Models\Propuesta;
-use App\Models\TipoPlanta;
+use App\Models\Municipality;
+use App\Models\PlantType;
+use App\Models\Proposal;
 use Database\Factories\NotificationFactory;
 use Illuminate\Database\Seeder;
 
@@ -19,22 +19,22 @@ class NotificationSeeder extends Seeder
     public function run(): void
     {
         // recycle() aprovecha un municipio y un tipo reales, en lugar de inventar otros
-        $propuesta = Propuesta::factory()
-            ->recycle([Municipio::firstOrFail(), TipoPlanta::firstOrFail()])
+        $proposal = Proposal::factory()
+            ->recycle([Municipality::firstOrFail(), PlantType::firstOrFail()])
             ->create();
 
-        $propietario = $propuesta->listing->usuario;
+        $owner = $proposal->listing->user;
 
-        NotificationFactory::new()->leida()->create([
+        NotificationFactory::new()->read()->create([
             'type' => 'aviso_moderacion',
-            'notifiable_id' => $propietario->id,
-            'data' => ['texto' => 'Revisa la descripción de tu listing.', 'propuesta_id' => null],
+            'notifiable_id' => $owner->id,
+            'data' => ['text' => 'Revisa la descripción de tu listing.', 'proposal_id' => null],
         ]);
         NotificationFactory::new()->create([
-            'notifiable_id' => $propietario->id,
+            'notifiable_id' => $owner->id,
             'data' => [
-                'texto' => "{$propuesta->proponente->nombre} te propone un intercambio por tu {$propuesta->listing->especie}.",
-                'propuesta_id' => $propuesta->id,
+                'text' => "{$proposal->proposer->name} te propone un intercambio por tu {$proposal->listing->species}.",
+                'proposal_id' => $proposal->id,
             ],
         ]);
     }

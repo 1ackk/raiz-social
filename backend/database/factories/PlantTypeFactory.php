@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
-use App\Models\Municipio;
+use App\Models\PlantType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Municipio>
+ * @extends Factory<PlantType>
  */
-class MunicipioFactory extends Factory
+class PlantTypeFactory extends Factory
 {
     /**
      * @return array<string, mixed>
@@ -16,8 +16,7 @@ class MunicipioFactory extends Factory
     public function definition(): array
     {
         return [
-            'nombre' => fake()->unique()->numerify('Municipio ####'),
-            'provincia' => 'Murcia',
+            'name' => fake()->unique()->numerify('Tipo ####'),
         ];
     }
 }

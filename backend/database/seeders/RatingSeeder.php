@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\Municipio;
-use App\Models\Propuesta;
+use App\Models\Municipality;
+use App\Models\PlantType;
+use App\Models\Proposal;
 use App\Models\Rating;
-use App\Models\TipoPlanta;
 use Illuminate\Database\Seeder;
 
 /**
@@ -19,15 +19,15 @@ class RatingSeeder extends Seeder
     public function run(): void
     {
         // recycle() aprovecha un municipio y un tipo reales, en lugar de inventar otros
-        $propuestas = Propuesta::factory()
+        $proposals = Proposal::factory()
             ->count(3)
-            ->completada()
-            ->recycle([Municipio::firstOrFail(), TipoPlanta::firstOrFail()])
+            ->completed()
+            ->recycle([Municipality::firstOrFail(), PlantType::firstOrFail()])
             ->create();
 
-        foreach ($propuestas as $propuesta) {
-            Rating::factory()->create(['proposal_id' => $propuesta->id]);
-            Rating::factory()->delPropietario()->create(['proposal_id' => $propuesta->id]);
+        foreach ($proposals as $proposal) {
+            Rating::factory()->create(['proposal_id' => $proposal->id]);
+            Rating::factory()->fromOwner()->create(['proposal_id' => $proposal->id]);
         }
     }
 }

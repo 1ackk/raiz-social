@@ -2,23 +2,23 @@
 
 namespace Database\Seeders;
 
-use App\Models\TipoPlanta;
+use App\Models\PlantType;
 use Illuminate\Database\Seeder;
 
 /**
  * PROVISIONAL: los valores definitivos los fija T13.
  */
-class TipoPlantaSeeder extends Seeder
+class PlantTypeSeeder extends Seeder
 {
-    private const array TIPOS = [
+    private const array TYPES = [
         'Interior', 'Cactus y suculentas', 'Exterior y jardín', 'Aromáticas',
         'Huerto', 'Árboles y arbustos', 'Acuáticas',
     ];
 
     public function run(): void
     {
-        foreach (self::TIPOS as $nombre) {
-            TipoPlanta::firstOrCreate(['nombre' => $nombre]);
+        foreach (self::TYPES as $name) {
+            PlantType::firstOrCreate(['name' => $name]);
         }
     }
 }

@@ -3,9 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\Message;
-use App\Models\Municipio;
-use App\Models\Propuesta;
-use App\Models\TipoPlanta;
+use App\Models\Municipality;
+use App\Models\PlantType;
+use App\Models\Proposal;
 use Illuminate\Database\Seeder;
 
 /**
@@ -19,20 +19,20 @@ class MessageSeeder extends Seeder
     public function run(): void
     {
         // recycle() aprovecha un municipio y un tipo reales, en lugar de inventar otros
-        $propuesta = Propuesta::factory()
-            ->recycle([Municipio::firstOrFail(), TipoPlanta::firstOrFail()])
+        $proposal = Proposal::factory()
+            ->recycle([Municipality::firstOrFail(), PlantType::firstOrFail()])
             ->create();
 
-        Message::factory()->leido()->create([
-            'proposal_id' => $propuesta->id,
+        Message::factory()->read()->create([
+            'proposal_id' => $proposal->id,
             'body' => '¿Quedamos el sábado por la mañana?',
         ]);
-        Message::factory()->delPropietario()->leido()->create([
-            'proposal_id' => $propuesta->id,
+        Message::factory()->fromOwner()->read()->create([
+            'proposal_id' => $proposal->id,
             'body' => 'Perfecto. ¿A las once en la plaza?',
         ]);
         Message::factory()->create([
-            'proposal_id' => $propuesta->id,
+            'proposal_id' => $proposal->id,
             'body' => 'Allí estaré con el esqueje.',
         ]);
     }
