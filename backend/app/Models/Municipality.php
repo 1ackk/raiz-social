@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Support\Texto;
+use App\Support\Text;
 use Database\Factories\MunicipalityFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -26,7 +26,7 @@ class Municipality extends Model
      */
     public static function normalize(string $text): string
     {
-        return Texto::normalizar($text);
+        return Text::normalize($text);
     }
 
     /**

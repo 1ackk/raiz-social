@@ -21,7 +21,7 @@ return new class extends Migration
             $table->foreignId('reported_user_id')->constrained('users')->restrictOnDelete();
             $table->string('reason', 30);
             $table->string('details', 500)->nullable();
-            $table->string('status', 20)->default('pendiente');
+            $table->string('status', 20)->default('pending');
             // Resolución: sin valor mientras está pendiente
             $table->string('action', 20)->nullable();
             $table->string('resolution_note', 1000)->nullable();

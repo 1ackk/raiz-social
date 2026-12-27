@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
             $table->string('name', 60);
             $table->string('species', 120);
-            // Dentro del disco «public»: plantas/xxxx.webp
+            // Dentro del disco «public»: plants/xxxx.webp
             $table->string('photo');
             $table->timestamps();
             // Borrado lógico: las propuestas ya cerradas siguen mostrando la planta

@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use App\Enums\EstadoListing;
-use App\Enums\FormatoListing;
-use App\Enums\TipoListing;
+use App\Enums\ListingFormat;
+use App\Enums\ListingStatus;
+use App\Enums\ListingType;
 use Carbon\CarbonInterface;
 use Database\Factories\ListingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -18,11 +18,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property int $user_id
  * @property int $plant_type_id
- * @property TipoListing $type
- * @property FormatoListing $format
+ * @property ListingType $type
+ * @property ListingFormat $format
  * @property string $species
  * @property string $description
- * @property EstadoListing $status
+ * @property ListingStatus $status
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  * @property-read User $user
@@ -46,7 +46,7 @@ class Listing extends Model
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => 'activo',
+        'status' => 'active',
     ];
 
     /**
@@ -55,9 +55,9 @@ class Listing extends Model
     protected function casts(): array
     {
         return [
-            'type' => TipoListing::class,
-            'format' => FormatoListing::class,
-            'status' => EstadoListing::class,
+            'type' => ListingType::class,
+            'format' => ListingFormat::class,
+            'status' => ListingStatus::class,
         ];
     }
 

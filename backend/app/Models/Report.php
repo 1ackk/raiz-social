@@ -14,12 +14,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $id
  * @property int $reporter_id
- * @property string $reported_type `listing`, `usuario` o `mensaje`
+ * @property string $reported_type `listing`, `user` o `message`
  * @property int $reported_id identificador de lo reportado, según `reported_type`
  * @property int $reported_user_id
  * @property string $reason
  * @property string|null $details
- * @property string $status `pendiente` o `resuelto`
+ * @property string $status `pending` o `resolved`
  * @property string|null $action
  * @property string|null $resolution_note
  * @property int|null $moderator_id
@@ -43,7 +43,7 @@ class Report extends Model
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => 'pendiente',
+        'status' => 'pending',
     ];
 
     /**

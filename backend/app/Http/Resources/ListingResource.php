@@ -18,15 +18,15 @@ class ListingResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'tipo' => $this->type,
-            'formato' => $this->format,
-            'especie' => $this->species,
-            'tipo_planta' => new TipoPlantaResource($this->plantType),
-            'descripcion' => $this->description,
-            'fotos' => FotoListingResource::collection($this->photos),
-            'estado' => $this->status,
-            'municipio' => new MunicipioResource($this->user->municipality),
-            'usuario' => new UsuarioPublicoResource($this->user),
+            'type' => $this->type,
+            'format' => $this->format,
+            'species' => $this->species,
+            'plant_type' => new PlantTypeResource($this->plantType),
+            'description' => $this->description,
+            'photos' => ListingPhotoResource::collection($this->photos),
+            'status' => $this->status,
+            'municipality' => new MunicipalityResource($this->user->municipality),
+            'user' => new PublicUserResource($this->user),
             'created_at' => $this->created_at,
         ];
     }

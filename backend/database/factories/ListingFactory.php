@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Enums\FormatoListing;
-use App\Enums\TipoListing;
+use App\Enums\ListingFormat;
+use App\Enums\ListingType;
 use App\Models\Listing;
 use App\Models\PlantType;
 use App\Models\User;
@@ -22,8 +22,8 @@ class ListingFactory extends Factory
         return [
             'user_id' => User::factory(),
             'plant_type_id' => PlantType::factory(),
-            'type' => TipoListing::Ofrezco,
-            'format' => FormatoListing::Esqueje,
+            'type' => ListingType::Offer,
+            'format' => ListingFormat::Cutting,
             'species' => 'Monstera deliciosa',
             'description' => 'Esqueje enraizado en agua, con dos hojas.',
         ];

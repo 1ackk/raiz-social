@@ -20,11 +20,11 @@ return new class extends Migration
             $table->string('password');
             $table->date('birth_date');
             $table->foreignId('municipality_id')->constrained('municipalities')->restrictOnDelete();
-            $table->string('role', 20)->default('usuario');
+            $table->string('role', 20)->default('user');
             $table->timestamp('privacy_accepted_at');
             // Con fecha, la cuenta está suspendida por un moderador (HU-13)
             $table->timestamp('suspended_at')->nullable();
-            // Perfil (HU-11). La foto, dentro del disco «public»: usuarios/xxxx.webp
+            // Perfil (HU-11). La foto, dentro del disco «public»: users/xxxx.webp
             $table->string('photo')->nullable();
             $table->string('bio', 500)->nullable();
             $table->rememberToken();

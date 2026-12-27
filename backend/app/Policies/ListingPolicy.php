@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Enums\EstadoListing;
+use App\Enums\ListingStatus;
 use App\Models\Listing;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
@@ -12,22 +12,22 @@ class ListingPolicy
     /**
      * También para visitantes. Los que no se pueden ver dan 404, no 403.
      */
-    public function ver(?User $usuario, Listing $listing): Response
+    public function view(?User $user, Listing $listing): Response
     {
         if ($listing->user->isSuspended()) {
             return Response::denyAsNotFound();
         }
 
-        if ($listing->status === EstadoListing::Retirado && $usuario?->id !== $listing->user_id) {
+        if ($listing->status === ListingStatus::Withdrawn && $user?->id !== $listing->user_id) {
             return Response::denyAsNotFound();
         }
 
         return Response::allow();
     }
 
-    public function retirar(User $usuario, Listing $listing): Response
+    public function withdraw(User $user, Listing $listing): Response
     {
-        return $usuario->id === $listing->user_id
+        return $user->id === $listing->user_id
             ? Response::allow()
             : Response::deny('Este listing no es tuyo.');
     }
@@ -35,13 +35,13 @@ class ListingPolicy
     /**
      * Si está disponible se comprueba al crear la propuesta, porque da 409.
      */
-    public function proponer(User $usuario, Listing $listing): Response
+    public function propose(User $user, Listing $listing): Response
     {
         if ($listing->user->isSuspended()) {
             return Response::denyAsNotFound();
         }
 
-        return $usuario->id === $listing->user_id
+        return $user->id === $listing->user_id
             ? Response::deny('No puedes proponerte un intercambio a ti mismo.')
             : Response::allow();
     }

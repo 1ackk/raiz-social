@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\EstadoPropuesta;
+use App\Enums\ProposalStatus;
 use Carbon\CarbonInterface;
 use Database\Factories\ProposalFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $offered_plant_id
  * @property int|null $offered_listing_id
  * @property string|null $message
- * @property EstadoPropuesta $status
+ * @property ProposalStatus $status
  * @property CarbonInterface|null $accepted_at
  * @property CarbonInterface|null $owner_confirmed_at
  * @property CarbonInterface|null $proposer_confirmed_at
@@ -42,7 +42,7 @@ class Proposal extends Model
     use HasFactory;
 
     /**
-     * Lo que muestra PropuestaResource, para cargarlo de una vez.
+     * Lo que muestra ProposalResource, para cargarlo de una vez.
      */
     public const array RELATIONS = [
         'listing.photos', 'listing.user', 'proposer', 'offeredPlant', 'offeredListing.photos',
@@ -54,7 +54,7 @@ class Proposal extends Model
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => 'pendiente',
+        'status' => 'pending',
     ];
 
     /**
@@ -63,7 +63,7 @@ class Proposal extends Model
     protected function casts(): array
     {
         return [
-            'status' => EstadoPropuesta::class,
+            'status' => ProposalStatus::class,
             'accepted_at' => 'datetime',
             'owner_confirmed_at' => 'datetime',
             'proposer_confirmed_at' => 'datetime',
