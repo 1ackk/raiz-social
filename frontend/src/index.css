@@ -7,16 +7,14 @@
 @theme {
     --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
 
-    --color-root: #2a4226; /* textos y menú */
-    --color-sprout: #93bc53; /* botones y acentos */
-    --color-sage: #e3ebcb; /* paneles destacados */
-    --color-leaf: #c3dac0; /* bordes y etiquetas */
+    --color-root: #2a4226; /* textos, iconos y botones al pasar el ratón */
+    --color-sprout: #93bc53; /* botones */
+    --color-sage: #e3ebcb; /* menú y cabecera */
+    --color-leaf: #c3dac0; /* tarjetas y paneles */
     --color-mist: #f4f8ee; /* fondo de página */
     --color-pending: #f3e3b0;
     --color-accepted: #cde8b8;
     --color-rejected: #e9d2cc;
-
-    --color-sprout-light: #a5cb68; /* botones al pasar el ratón */
 }
 
 @layer base {
