@@ -15,6 +15,10 @@
     --color-pending: #f3e3b0;
     --color-accepted: #cde8b8;
     --color-rejected: #e9d2cc;
+
+    /* No están en la guía de estilo */
+    --color-field: #7f9a77; /* borde de los campos */
+    --color-error: #8a2f1e; /* texto de error */
 }
 
 @layer base {

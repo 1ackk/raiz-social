@@ -1,5 +1,7 @@
 import { Outlet, Route, Routes } from 'react-router-dom';
 import AppLayout from './layouts/AppLayout.jsx';
+import HomePage from './pages/HomePage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import PendingPage from './pages/PendingPage.jsx';
 
@@ -11,6 +13,7 @@ export default function App() {
     return (
         <Routes>
             {/* Acceso: sin cabecera ni menú */}
+            <Route path="/login" element={<LoginPage />} />
             <Route
                 element={
                     <main className="p-6">
@@ -19,10 +22,6 @@ export default function App() {
                 }
             >
                 <Route
-                    path="/login"
-                    element={<PendingPage title="Iniciar sesión" />}
-                />
-                <Route
                     path="/register"
                     element={<PendingPage title="Crear cuenta" />}
                 />
@@ -30,7 +29,7 @@ export default function App() {
 
             {/* El resto: con cabecera y menú */}
             <Route element={<AppLayout />}>
-                <Route index element={<PendingPage title="Inicio" />} />
+                <Route index element={<HomePage />} />
                 <Route
                     path="/community"
                     element={<PendingPage title="Comunidad" />}
