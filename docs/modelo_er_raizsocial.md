@@ -82,7 +82,7 @@ Listado oficial de municipios. Permite filtrar por zona sin guardar direcciones.
 
 ### 4.3. plant_types
 
-Clases de planta con las que se filtra (interior, cactus y suculentas…). Historias: HU-03, HU-04.
+Clases de planta con las que se filtra (aromáticas, cactus y suculentas…). Historias: HU-03, HU-04.
 
 | Atributo | Tipo | Clave | Nulo | Descripción |
 |---|---|---|---|---|
@@ -345,6 +345,7 @@ Estas funciones estaban en la versión 1.0 o en el README, pero ninguna historia
 | Chat sin propuesta | `Conversacion` sin intercambio | Tabla `conversations` |
 | Grupos temáticos | Ninguna (solo en el README) | Tablas `groups` y `group_user` |
 | Mapa (HU-15) | Ninguna | Coordenadas en `municipalities` |
+| Bloqueo de especies invasoras según la región | Ninguna | Columna `regions` en `invasive_species` y las 26 plantas que solo se prohíben en Canarias o Baleares. La región del usuario se deduce de `municipalities.province` |
 | Pagos y envíos (HU-16) | `compra`, como ampliación | Tablas `orders` y `shipments` |
 
 HU-15 y HU-16 sí están en el backlog, pero como «Won't»: quedan fuera de esta versión.

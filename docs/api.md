@@ -260,13 +260,19 @@ Para el campo de municipio con autocompletado. `search` es obligatorio, de 2 car
 
 ### `GET /plant-types`
 
-Todos, sin paginar. Los valores definitivos los fija T13.
+Todos, sin paginar, del más específico al más general. Si una planta encaja en varios, vale el primero de la lista.
 
 ```json
 {
   "data": [
-    { "id": 1, "name": "Interior" },
-    { "id": 2, "name": "Cactus y suculentas" }
+    { "id": 1, "name": "Acuáticas" },
+    { "id": 2, "name": "Cactus y suculentas" },
+    { "id": 3, "name": "Aromáticas" },
+    { "id": 4, "name": "Huerto y frutales" },
+    { "id": 5, "name": "Árboles y arbustos" },
+    { "id": 6, "name": "Plantas de flor" },
+    { "id": 7, "name": "Plantas de hoja" },
+    { "id": 8, "name": "Otras" }
   ]
 }
 ```
@@ -282,7 +288,7 @@ Todos, sin paginar. Los valores definitivos los fija T13.
     "type": "offer",
     "format": "cutting",
     "species": "Monstera deliciosa",
-    "plant_type": { "id": 1, "name": "Interior" },
+    "plant_type": { "id": 7, "name": "Plantas de hoja" },
     "description": "Esqueje enraizado en agua, con dos hojas.",
     "photos": [
       { "id": 40, "photo_url": "http://localhost:8000/storage/listings/40.webp" }
@@ -861,6 +867,7 @@ El backlog no concreta estos puntos. Así quedan en el contrato, y se pueden cam
 8. **No se puede editar un listing**, solo retirarlo: HU-03 no lo pide.
 9. **Tras un rechazo se puede volver a proponer.** HU-06 solo impide tener dos pendientes a la vez.
 10. **Cualquiera de las dos partes puede cancelar** un intercambio aceptado (añadido a HU-08). Sin esto, si alguien no se presenta, el listing se quedaría `reserved` para siempre.
+11. **Solo se bloquean las especies invasoras prohibidas en la Península,** sea cual sea el municipio del usuario. Las que solo se prohíben en Canarias o Baleares se pueden publicar. El modelo E-R explica cómo bloquearlas por región más adelante.
 
 ## 15. Correspondencia con la base de datos
 
