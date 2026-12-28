@@ -82,7 +82,7 @@ Listado oficial de municipios. Permite filtrar por zona sin guardar direcciones.
 
 ### 4.3. plant_types
 
-Clases de planta con las que se filtra (interior, cactus y suculentas…). Historias: HU-03, HU-04.
+Clases de planta con las que se filtra (aromáticas, cactus y suculentas…). Historias: HU-03, HU-04.
 
 | Atributo | Tipo | Clave | Nulo | Descripción |
 |---|---|---|---|---|

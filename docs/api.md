@@ -260,13 +260,19 @@ Para el campo de municipio con autocompletado. `search` es obligatorio, de 2 car
 
 ### `GET /plant-types`
 
-Todos, sin paginar. Los valores definitivos los fija T13.
+Todos, sin paginar, del más específico al más general. Si una planta encaja en varios, vale el primero de la lista.
 
 ```json
 {
   "data": [
-    { "id": 1, "name": "Interior" },
-    { "id": 2, "name": "Cactus y suculentas" }
+    { "id": 1, "name": "Acuáticas" },
+    { "id": 2, "name": "Cactus y suculentas" },
+    { "id": 3, "name": "Aromáticas" },
+    { "id": 4, "name": "Huerto y frutales" },
+    { "id": 5, "name": "Árboles y arbustos" },
+    { "id": 6, "name": "Plantas de flor" },
+    { "id": 7, "name": "Plantas de hoja" },
+    { "id": 8, "name": "Otras" }
   ]
 }
 ```
@@ -282,7 +288,7 @@ Todos, sin paginar. Los valores definitivos los fija T13.
     "type": "offer",
     "format": "cutting",
     "species": "Monstera deliciosa",
-    "plant_type": { "id": 1, "name": "Interior" },
+    "plant_type": { "id": 7, "name": "Plantas de hoja" },
     "description": "Esqueje enraizado en agua, con dos hojas.",
     "photos": [
       { "id": 40, "photo_url": "http://localhost:8000/storage/listings/40.webp" }

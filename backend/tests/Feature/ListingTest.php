@@ -284,6 +284,6 @@ test('devuelve los tipos de planta y los seeders se pueden repetir', function ()
 
     $this->getJson('/api/plant-types')
         ->assertOk()
-        ->assertJsonCount(7, 'data')
-        ->assertJsonPath('data.0.name', 'Interior');
+        ->assertJsonCount(8, 'data')
+        ->assertJsonPath('data.0.name', 'Acuáticas');
 });
