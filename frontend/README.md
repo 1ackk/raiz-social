@@ -26,8 +26,9 @@ src/
 ├── index.css       # Colores y letra de la guía de estilo
 ├── layouts/        # Cabecera y menú
 ├── pages/          # Una por ruta: une la pantalla con sus datos
-├── screens/        # Lo que se ve; recibe todo por props (desde T10)
+├── screens/        # Lo que se ve; recibe todo por props
 ├── components/     # Piezas que se repiten
+├── context/        # Datos comunes a todas las páginas (quién ha entrado)
 └── services/       # Lo que habla con el backend (api.js)
 ```
 
@@ -42,6 +43,19 @@ Los `screens` nunca piden datos: los **reciben por props** y **avisan con funcio
 | `pages/PlantsPage.jsx`     | Pide los datos al servicio y se los pasa a la pantalla |
 
 La API usa los mismos nombres en inglés (`birth_date`), así que no hay que traducirlos. Los valores fijos, como `offer` o `pending`, se muestran en español: su texto lo pone la pantalla.
+
+La pantalla de inicio de sesión ya funciona así: `screens/LoginScreen.jsx`, `services/session.js` y `pages/LoginPage.jsx`.
+
+## Probar el inicio de sesión
+
+De momento `services/session.js` usa cuentas de prueba. La contraseña de las dos es `esqueje123`.
+
+| Email                        | Qué pasa                     |
+| ---------------------------- | ---------------------------- |
+| `lucia@raizsocial.test`      | Entra                        |
+| `suspendida@raizsocial.test` | Avisa de que está suspendida |
+
+Con cualquier otro dato sale el error de correo o contraseña incorrectos. La sesión se pierde al recargar la página.
 
 ## Conectar con el backend
 
