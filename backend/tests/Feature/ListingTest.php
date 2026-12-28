@@ -1,8 +1,8 @@
 <?php
 
-use App\Enums\EstadoListing;
-use App\Enums\EstadoPropuesta;
-use App\Enums\TipoListing;
+use App\Enums\ListingStatus;
+use App\Enums\ListingType;
+use App\Enums\ProposalStatus;
 use App\Models\Listing;
 use App\Models\ListingPhoto;
 use App\Models\PlantType;
@@ -16,122 +16,126 @@ use Illuminate\Support\Facades\Storage;
 beforeEach(function () {
     Storage::fake('public');
 
-    $this->usuario = User::factory()->create();
-    $this->datos = [
-        'tipo' => 'ofrezco',
-        'formato' => 'esqueje',
-        'especie' => 'Monstera deliciosa',
-        'tipo_planta_id' => PlantType::factory()->create()->id,
-        'descripcion' => 'Esqueje enraizado en agua, con dos hojas.',
-        'fotos' => [foto()],
+    $this->user = User::factory()->create();
+    $this->payload = [
+        'type' => 'offer',
+        'format' => 'cutting',
+        'species' => 'Monstera deliciosa',
+        'plant_type_id' => PlantType::factory()->create()->id,
+        'description' => 'Esqueje enraizado en agua, con dos hojas.',
+        'photos' => [photo()],
     ];
 });
 
-function foto(int $kilobytes = 100): UploadedFile
+function photo(int $kilobytes = 100): UploadedFile
 {
     return UploadedFile::fake()->image('foto.jpg')->size($kilobytes);
 }
 
 test('publica un listing con sus fotos', function () {
-    $respuesta = $this->actingAs($this->usuario)
-        ->postJson('/api/listings', [...$this->datos, 'fotos' => [foto(), foto(5120)]])
+    $response = $this->actingAs($this->user)
+        ->postJson('/api/listings', [...$this->payload, 'photos' => [photo(), photo(5120)]])
         ->assertCreated();
 
     $listing = Listing::sole();
-    [$primera, $segunda] = $listing->photos;
+    [$first, $second] = $listing->photos;
 
-    $respuesta->assertExactJson(['data' => [
+    $response->assertExactJson(['data' => [
         'id' => $listing->id,
-        'tipo' => 'ofrezco',
-        'formato' => 'esqueje',
-        'especie' => 'Monstera deliciosa',
-        'tipo_planta' => ['id' => $listing->plantType->id, 'nombre' => $listing->plantType->name],
-        'descripcion' => 'Esqueje enraizado en agua, con dos hojas.',
-        'fotos' => [
-            ['id' => $primera->id, 'foto_url' => Storage::disk('public')->url($primera->path)],
-            ['id' => $segunda->id, 'foto_url' => Storage::disk('public')->url($segunda->path)],
+        'type' => 'offer',
+        'format' => 'cutting',
+        'species' => 'Monstera deliciosa',
+        'plant_type' => ['id' => $listing->plantType->id, 'name' => $listing->plantType->name],
+        'description' => 'Esqueje enraizado en agua, con dos hojas.',
+        'photos' => [
+            ['id' => $first->id, 'photo_url' => Storage::disk('public')->url($first->path)],
+            ['id' => $second->id, 'photo_url' => Storage::disk('public')->url($second->path)],
         ],
-        'estado' => 'activo',
-        'municipio' => [
-            'id' => $this->usuario->municipality->id,
-            'nombre' => $this->usuario->municipality->name,
-            'provincia' => 'Murcia',
+        'status' => 'active',
+        'municipality' => [
+            'id' => $this->user->municipality->id,
+            'name' => $this->user->municipality->name,
+            'province' => 'Murcia',
         ],
-        'usuario' => [
-            'id' => $this->usuario->id,
-            'nombre' => $this->usuario->name,
-            'foto_url' => null,
-            'reputacion' => ['media' => null, 'intercambios_completados' => 0],
+        'user' => [
+            'id' => $this->user->id,
+            'name' => $this->user->name,
+            'photo_url' => null,
+            'reputation' => ['average' => null, 'completed_exchanges' => 0],
         ],
         'created_at' => $listing->created_at->toJSON(),
     ]]);
 
-    Storage::disk('public')->assertExists([$primera->path, $segunda->path]);
+    Storage::disk('public')->assertExists([$first->path, $second->path]);
 });
 
 test('sin sesión no se puede publicar', function () {
-    $this->postJson('/api/listings', $this->datos)->assertUnauthorized();
+    $this->postJson('/api/listings', $this->payload)->assertUnauthorized();
 });
 
 test('exige todos los campos', function () {
-    $this->actingAs($this->usuario)
+    $this->actingAs($this->user)
         ->postJson('/api/listings', [])
         ->assertUnprocessable()
-        ->assertOnlyJsonValidationErrors(['tipo', 'formato', 'especie', 'tipo_planta_id', 'descripcion', 'fotos']);
+        ->assertOnlyJsonValidationErrors(['type', 'format', 'species', 'plant_type_id', 'description', 'photos'])
+        // Los campos van en inglés, pero la gente lee su nombre en español
+        ->assertJsonPath('errors.type', ['El campo tipo es obligatorio.'])
+        ->assertJsonPath('errors.format', ['El campo formato es obligatorio.'])
+        ->assertJsonPath('errors.species', ['El campo especie es obligatorio.']);
 });
 
-test('rechaza los valores no válidos y no guarda nada', function (array $cambio, string $campo) {
-    $this->actingAs($this->usuario)
-        ->postJson('/api/listings', [...$this->datos, ...$cambio])
+test('rechaza los valores no válidos y no guarda nada', function (array $change, string $field) {
+    $this->actingAs($this->user)
+        ->postJson('/api/listings', [...$this->payload, ...$change])
         ->assertUnprocessable()
-        ->assertOnlyJsonValidationErrors($campo);
+        ->assertOnlyJsonValidationErrors($field);
 
     expect(Listing::count())->toBe(0)
         ->and(Storage::disk('public')->allFiles())->toBe([]);
 })->with([
-    'tipo' => [['tipo' => 'vendo'], 'tipo'],
-    'formato' => [['formato' => 'maceta'], 'formato'],
-    'especie larga' => [['especie' => str_repeat('a', 121)], 'especie'],
-    'especie que no es texto' => [['especie' => ['Monstera']], 'especie'],
-    'tipo de planta' => [['tipo_planta_id' => 0], 'tipo_planta_id'],
-    'descripción larga' => [['descripcion' => str_repeat('a', 1001)], 'descripcion'],
-    'fotos vacías' => [['fotos' => []], 'fotos'],
+    'tipo' => [['type' => 'unknown'], 'type'],
+    'formato' => [['format' => 'unknown'], 'format'],
+    'especie larga' => [['species' => str_repeat('a', 121)], 'species'],
+    'especie que no es texto' => [['species' => ['Monstera']], 'species'],
+    'tipo de planta' => [['plant_type_id' => 0], 'plant_type_id'],
+    'descripción larga' => [['description' => str_repeat('a', 1001)], 'description'],
+    'fotos vacías' => [['photos' => []], 'photos'],
 ]);
 
-test('rechaza las fotos no válidas y dice cuál es', function (Closure $fotos, string $campo, string $mensaje) {
-    $this->actingAs($this->usuario)
-        ->postJson('/api/listings', [...$this->datos, 'fotos' => $fotos()])
+test('rechaza las fotos no válidas y dice cuál es', function (Closure $photos, string $field, string $message) {
+    $this->actingAs($this->user)
+        ->postJson('/api/listings', [...$this->payload, 'photos' => $photos()])
         ->assertUnprocessable()
-        ->assertOnlyJsonValidationErrors([$campo => $mensaje]);
+        ->assertOnlyJsonValidationErrors([$field => $message]);
 
     expect(Storage::disk('public')->allFiles())->toBe([]);
 })->with([
-    'más de 5 MB' => [fn () => [foto(), foto(5121)], 'fotos.1', 'La foto no puede pesar más de 5 MB.'],
-    'otro tipo de fichero' => [fn () => [UploadedFile::fake()->create('foto.jpg', 100, 'application/pdf')], 'fotos.0', 'La foto tiene que ser JPG, PNG o WebP.'],
-    'más de 5 fotos' => [fn () => array_map(fn () => foto(), range(1, 6)), 'fotos', 'Puedes subir 5 fotos como máximo.'],
+    'más de 5 MB' => [fn () => [photo(), photo(5121)], 'photos.1', 'La foto no puede pesar más de 5 MB.'],
+    'otro tipo de fichero' => [fn () => [UploadedFile::fake()->create('foto.jpg', 100, 'application/pdf')], 'photos.0', 'La foto tiene que ser JPG, PNG o WebP.'],
+    'más de 5 fotos' => [fn () => array_map(fn () => photo(), range(1, 6)), 'photos', 'Puedes subir 5 fotos como máximo.'],
 ]);
 
 test('si una foto está dañada no guarda ninguna y dice cuál es', function () {
-    $danada = UploadedFile::fake()->create('foto.jpg', 100, 'image/jpeg');
+    $damaged = UploadedFile::fake()->create('foto.jpg', 100, 'image/jpeg');
 
-    $this->actingAs($this->usuario)
-        ->postJson('/api/listings', [...$this->datos, 'fotos' => [foto(), $danada]])
+    $this->actingAs($this->user)
+        ->postJson('/api/listings', [...$this->payload, 'photos' => [photo(), $damaged]])
         ->assertUnprocessable()
-        ->assertOnlyJsonValidationErrors(['fotos.1' => 'No se ha podido leer la foto. Prueba con otra.']);
+        ->assertOnlyJsonValidationErrors(['photos.1' => 'No se ha podido leer la foto. Prueba con otra.']);
 
     expect(Listing::count())->toBe(0)
         ->and(Storage::disk('public')->allFiles())->toBe([]);
 });
 
-test('bloquea las especies invasoras y explica el motivo', function (string $especie) {
+test('bloquea las especies invasoras y explica el motivo', function (string $species) {
     $this->seed(InvasiveSpeciesSeeder::class);
 
-    $motivo = 'Esta especie está en el Catálogo español de especies exóticas invasoras (RD 630/2013) y no se puede intercambiar.';
+    $reason = 'Esta especie está en el Catálogo español de especies exóticas invasoras (RD 630/2013) y no se puede intercambiar.';
 
-    $this->actingAs($this->usuario)
-        ->postJson('/api/listings', [...$this->datos, 'especie' => $especie])
+    $this->actingAs($this->user)
+        ->postJson('/api/listings', [...$this->payload, 'species' => $species])
         ->assertUnprocessable()
-        ->assertExactJson(['message' => $motivo, 'errors' => ['especie' => [$motivo]]]);
+        ->assertExactJson(['message' => $reason, 'errors' => ['species' => [$reason]]]);
 })->with([
     'nombre científico' => 'Ailanthus altissima',
     'sin distinguir mayúsculas' => 'AILANTHUS ALTISSIMA',
@@ -143,11 +147,11 @@ test('bloquea las especies invasoras y explica el motivo', function (string $esp
     'nombre común entre paréntesis' => 'Suculenta (Uña de gato)',
 ]);
 
-test('deja publicar especies que solo se parecen a las invasoras', function (string $especie) {
+test('deja publicar especies que solo se parecen a las invasoras', function (string $species) {
     $this->seed(InvasiveSpeciesSeeder::class);
 
-    $this->actingAs($this->usuario)
-        ->postJson('/api/listings', [...$this->datos, 'especie' => $especie])
+    $this->actingAs($this->user)
+        ->postJson('/api/listings', [...$this->payload, 'species' => $species])
         ->assertCreated();
 })->with([
     'nombre común ambiguo' => 'Mimosa pudica',
@@ -156,23 +160,23 @@ test('deja publicar especies que solo se parecen a las invasoras', function (str
     'invasora solo en Canarias' => 'Arbutus unedo',
 ]);
 
-test('cualquiera puede ver un listing', function (EstadoListing $estado) {
-    $listing = Listing::factory()->has(ListingPhoto::factory(), 'photos')->create(['status' => $estado]);
+test('cualquiera puede ver un listing', function (ListingStatus $status) {
+    $listing = Listing::factory()->has(ListingPhoto::factory(), 'photos')->create(['status' => $status]);
 
     $this->getJson("/api/listings/{$listing->id}")
         ->assertOk()
         ->assertJsonPath('data.id', $listing->id)
-        ->assertJsonPath('data.estado', $estado->value)
-        ->assertJsonMissingPath('data.usuario.email');
-})->with([EstadoListing::Activo, EstadoListing::Reservado, EstadoListing::Completado]);
+        ->assertJsonPath('data.status', $status->value)
+        ->assertJsonMissingPath('data.user.email');
+})->with([ListingStatus::Active, ListingStatus::Reserved, ListingStatus::Completed]);
 
 test('un listing retirado solo lo ve su dueño', function () {
-    $listing = Listing::factory()->create(['status' => EstadoListing::Retirado]);
+    $listing = Listing::factory()->create(['status' => ListingStatus::Withdrawn]);
 
     $this->getJson("/api/listings/{$listing->id}")
         ->assertNotFound()
         ->assertJsonPath('message', 'No existe o ya no está disponible.');
-    $this->actingAs($this->usuario)->getJson("/api/listings/{$listing->id}")->assertNotFound();
+    $this->actingAs($this->user)->getJson("/api/listings/{$listing->id}")->assertNotFound();
     $this->actingAs($listing->user)->getJson("/api/listings/{$listing->id}")->assertOk();
 });
 
@@ -189,88 +193,88 @@ test('un id que no es un número da 404', function () {
 });
 
 test('retira un listing y rechaza solo sus propuestas pendientes', function () {
-    $listing = Listing::factory()->for($this->usuario, 'user')->create();
-    $pendiente = Proposal::factory()->for($listing)->create();
-    $cancelada = Proposal::factory()->for($listing)->create(['status' => EstadoPropuesta::Cancelada]);
-    $deOtro = Proposal::factory()->create();
+    $listing = Listing::factory()->for($this->user, 'user')->create();
+    $pending = Proposal::factory()->for($listing)->create();
+    $cancelled = Proposal::factory()->for($listing)->create(['status' => ProposalStatus::Cancelled]);
+    $fromAnother = Proposal::factory()->create();
 
-    $this->actingAs($this->usuario)
-        ->postJson("/api/listings/{$listing->id}/retirar")
+    $this->actingAs($this->user)
+        ->postJson("/api/listings/{$listing->id}/withdraw")
         ->assertOk()
         ->assertJsonPath('data.id', $listing->id)
-        ->assertJsonPath('data.estado', 'retirado');
+        ->assertJsonPath('data.status', 'withdrawn');
 
-    expect($listing->refresh()->status)->toBe(EstadoListing::Retirado)
-        ->and($pendiente->refresh()->status)->toBe(EstadoPropuesta::Rechazada)
-        ->and($cancelada->refresh()->status)->toBe(EstadoPropuesta::Cancelada)
-        ->and($deOtro->refresh()->status)->toBe(EstadoPropuesta::Pendiente);
+    expect($listing->refresh()->status)->toBe(ListingStatus::Withdrawn)
+        ->and($pending->refresh()->status)->toBe(ProposalStatus::Rejected)
+        ->and($cancelled->refresh()->status)->toBe(ProposalStatus::Cancelled)
+        ->and($fromAnother->refresh()->status)->toBe(ProposalStatus::Pending);
 });
 
 test('no se puede retirar el listing de otra persona', function () {
     $listing = Listing::factory()->create();
 
-    $this->actingAs($this->usuario)
-        ->postJson("/api/listings/{$listing->id}/retirar")
+    $this->actingAs($this->user)
+        ->postJson("/api/listings/{$listing->id}/withdraw")
         ->assertForbidden()
         ->assertJsonPath('message', 'Este listing no es tuyo.');
 
-    expect($listing->refresh()->status)->toBe(EstadoListing::Activo);
+    expect($listing->refresh()->status)->toBe(ListingStatus::Active);
 });
 
-test('solo se puede retirar un listing activo', function (EstadoListing $estado) {
-    $listing = Listing::factory()->for($this->usuario, 'user')->create(['status' => $estado]);
+test('solo se puede retirar un listing activo', function (ListingStatus $status) {
+    $listing = Listing::factory()->for($this->user, 'user')->create(['status' => $status]);
 
-    $this->actingAs($this->usuario)
-        ->postJson("/api/listings/{$listing->id}/retirar")
+    $this->actingAs($this->user)
+        ->postJson("/api/listings/{$listing->id}/withdraw")
         ->assertConflict()
-        ->assertExactJson(['message' => 'Este listing ya no está activo.', 'codigo' => 'listing_no_activo']);
+        ->assertExactJson(['message' => 'Este listing ya no está activo.', 'code' => 'listing_not_active']);
 
-    expect($listing->refresh()->status)->toBe($estado);
-})->with([EstadoListing::Reservado, EstadoListing::Completado, EstadoListing::Retirado]);
+    expect($listing->refresh()->status)->toBe($status);
+})->with([ListingStatus::Reserved, ListingStatus::Completed, ListingStatus::Withdrawn]);
 
 test('lista mis listings en cualquier estado, del más reciente al más antiguo', function () {
-    $antiguo = Listing::factory()->for($this->usuario, 'user')->create(['status' => EstadoListing::Retirado, 'created_at' => now()->subDay()]);
-    $reciente = Listing::factory()->for($this->usuario, 'user')->create();
+    $older = Listing::factory()->for($this->user, 'user')->create(['status' => ListingStatus::Withdrawn, 'created_at' => now()->subDay()]);
+    $newer = Listing::factory()->for($this->user, 'user')->create();
     Listing::factory()->create();
 
-    $this->actingAs($this->usuario)
-        ->getJson('/api/usuario/listings')
+    $this->actingAs($this->user)
+        ->getJson('/api/user/listings')
         ->assertOk()
-        ->assertJsonPath('data.*.id', [$reciente->id, $antiguo->id])
+        ->assertJsonPath('data.*.id', [$newer->id, $older->id])
         ->assertJsonPath('meta.total', 2);
 });
 
 test('filtra mis listings por estado y tipo', function () {
-    $crear = fn (EstadoListing $estado, TipoListing $tipo) => Listing::factory()->for($this->usuario, 'user')->create(['status' => $estado, 'type' => $tipo]);
+    $create = fn (ListingStatus $status, ListingType $type) => Listing::factory()->for($this->user, 'user')->create(['status' => $status, 'type' => $type]);
 
-    $buscado = $crear(EstadoListing::Activo, TipoListing::Ofrezco);
-    $crear(EstadoListing::Activo, TipoListing::Busco);
-    $crear(EstadoListing::Retirado, TipoListing::Ofrezco);
+    $expected = $create(ListingStatus::Active, ListingType::Offer);
+    $create(ListingStatus::Active, ListingType::Wanted);
+    $create(ListingStatus::Withdrawn, ListingType::Offer);
 
-    $this->actingAs($this->usuario)
-        ->getJson('/api/usuario/listings?estado=activo&tipo=ofrezco')
+    $this->actingAs($this->user)
+        ->getJson('/api/user/listings?status=active&type=offer')
         ->assertOk()
-        ->assertJsonPath('data.*.id', [$buscado->id]);
+        ->assertJsonPath('data.*.id', [$expected->id]);
 
-    $this->getJson('/api/usuario/listings?estado=perdido')
+    $this->getJson('/api/user/listings?status=unknown')
         ->assertUnprocessable()
-        ->assertOnlyJsonValidationErrors('estado');
+        ->assertOnlyJsonValidationErrors('status');
 });
 
 test('pagina mis listings de 12 en 12 y conserva los filtros', function () {
-    Listing::factory()->for($this->usuario, 'user')->count(13)->create();
+    Listing::factory()->for($this->user, 'user')->count(13)->create();
 
-    $respuesta = $this->actingAs($this->usuario)
-        ->getJson('/api/usuario/listings?tipo=ofrezco')
+    $response = $this->actingAs($this->user)
+        ->getJson('/api/user/listings?type=offer')
         ->assertOk()
         ->assertJsonCount(12, 'data')
         ->assertJsonPath('meta.last_page', 2);
 
-    expect($respuesta->json('links.next'))->toContain('tipo=ofrezco', 'page=2');
+    expect($response->json('links.next'))->toContain('type=offer', 'page=2');
 });
 
 test('mis listings necesitan sesión', function () {
-    $this->getJson('/api/usuario/listings')->assertUnauthorized();
+    $this->getJson('/api/user/listings')->assertUnauthorized();
 });
 
 test('devuelve los tipos de planta y los seeders se pueden repetir', function () {
@@ -278,8 +282,8 @@ test('devuelve los tipos de planta y los seeders se pueden repetir', function ()
     $this->seed([PlantTypeSeeder::class, InvasiveSpeciesSeeder::class]);
     $this->seed([PlantTypeSeeder::class, InvasiveSpeciesSeeder::class]);
 
-    $this->getJson('/api/tipos-planta')
+    $this->getJson('/api/plant-types')
         ->assertOk()
         ->assertJsonCount(7, 'data')
-        ->assertJsonPath('data.0.nombre', 'Interior');
+        ->assertJsonPath('data.0.name', 'Interior');
 });

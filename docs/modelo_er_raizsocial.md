@@ -41,7 +41,7 @@ La versión 1.0 tenía 25 entidades y se centraba en la red social. Esta se ajus
 
 Los nombres siguen las convenciones de Laravel: tablas en inglés y en plural, `snake_case`, clave primaria `id` y claves foráneas `<singular>_id`. Se conservan los nombres del código que ya estaban en inglés, como `users`, `listings` o `user_id`.
 
-**Los valores siguen en español** (`ofrezco`, `pendiente`, `moderador`), porque son los que fija el contrato de la API. También siguen en español las rutas y los campos JSON: el modelo cambia cómo se guardan los datos, no lo que recibe el frontend.
+**Los valores también van en inglés** (`offer`, `pending`, `moderator`) y son los mismos que devuelve la API. Las pocas diferencias de nombres están en el [apartado 15 del contrato](api.md#15-correspondencia-con-la-base-de-datos).
 
 ## 4. Entidades
 
@@ -58,7 +58,7 @@ Persona registrada. Es la entidad central: casi todo pertenece a un usuario o re
 | `password` | varchar(255) |  | NN | Contraseña cifrada con hash; nunca en claro. |
 | `birth_date` | date |  | NN | Para comprobar los 14 años cumplidos. |
 | `municipality_id` | bigint | FK | NN | Municipio del usuario y, por tanto, de sus listings. |
-| `role` | varchar(20) |  | NN | `usuario` o `moderador`. |
+| `role` | varchar(20) |  | NN | `user` o `moderator`. |
 | `photo` | varchar(255) |  | NULL | Ruta de la foto de perfil. |
 | `bio` | varchar(500) |  | NULL | Descripción del perfil. |
 | `privacy_accepted_at` | timestamp |  | NN | Cuándo aceptó la política de privacidad. |
@@ -129,11 +129,11 @@ Anuncio «ofrezco» o «busco» de una planta, un esqueje o una semilla. Histori
 | `id` | bigint | PK | NN | Identificador. |
 | `user_id` | bigint | FK | NN | Quien publica. Su municipio es el del listing. |
 | `plant_type_id` | bigint | FK | NN | Tipo de planta. |
-| `type` | varchar(20) |  | NN | `ofrezco` o `busco`. |
-| `format` | varchar(20) |  | NN | `planta`, `esqueje` o `semilla`. |
+| `type` | varchar(20) |  | NN | `offer` o `wanted`. |
+| `format` | varchar(20) |  | NN | `plant`, `cutting` o `seed`. |
 | `species` | varchar(120) |  | NN | Especie, en texto libre. |
 | `description` | text |  | NN | Hasta 1000 caracteres, límite que valida la API. |
-| `status` | varchar(20) |  | NN | `activo`, `reservado`, `completado` o `retirado`. |
+| `status` | varchar(20) |  | NN | `active`, `reserved`, `completed` o `withdrawn`. |
 | `created_at` | timestamp |  | NULL | Alta de la fila. La rellena Laravel. |
 | `updated_at` | timestamp |  | NULL | Último cambio. La rellena Laravel. |
 
@@ -161,7 +161,7 @@ Propuesta de intercambio sobre un listing y, si se acepta, el propio intercambio
 | `offered_plant_id` | bigint | FK | NULL | Planta que se da a cambio. |
 | `offered_listing_id` | bigint | FK | NULL | Listing que se da a cambio. |
 | `message` | varchar(500) |  | NULL | Mensaje opcional. |
-| `status` | varchar(20) |  | NN | `pendiente`, `aceptada`, `rechazada`, `completada` o `cancelada`. |
+| `status` | varchar(20) |  | NN | `pending`, `accepted`, `rejected`, `completed` o `cancelled`. |
 | `accepted_at` | timestamp |  | NULL | Cuándo se aceptó. |
 | `owner_confirmed_at` | timestamp |  | NULL | Cuándo confirmó el dueño del listing. |
 | `proposer_confirmed_at` | timestamp |  | NULL | Cuándo confirmó quien propuso. |
@@ -224,13 +224,13 @@ Reporte de un listing, un usuario o un mensaje, con su resolución. Historias: H
 |---|---|---|---|---|
 | `id` | bigint | PK | NN | Identificador. |
 | `reporter_id` | bigint | FK | NN | Quien reporta. |
-| `reported_type` | varchar(20) |  | NN | `listing`, `usuario` o `mensaje`. |
+| `reported_type` | varchar(20) |  | NN | `listing`, `user` o `message`. |
 | `reported_id` | bigint | FK lógica | NN | Identificador de lo reportado, según `reported_type`. |
 | `reported_user_id` | bigint | FK | NN | Persona responsable: el usuario reportado, o el autor del listing o mensaje. |
-| `reason` | varchar(30) |  | NN | `spam`, `fraude`, `contenido_inapropiado`, `acoso`, `especie_prohibida` u `otro`. |
+| `reason` | varchar(30) |  | NN | `spam`, `fraud`, `inappropriate_content`, `harassment`, `prohibited_species` o `other`. |
 | `details` | varchar(500) |  | NULL | Explicación opcional. |
-| `status` | varchar(20) |  | NN | `pendiente` o `resuelto`. |
-| `action` | varchar(20) |  | NULL | `retirar_contenido`, `avisar`, `suspender`, `descartar` o `sin_objeto`. |
+| `status` | varchar(20) |  | NN | `pending` o `resolved`. |
+| `action` | varchar(20) |  | NULL | `remove_content`, `warn`, `suspend`, `dismiss` o `already_removed`. |
 | `resolution_note` | varchar(1000) |  | NULL | Nota del moderador. Obligatoria al resolver. |
 | `moderator_id` | bigint | FK | NULL | Moderador que lo resolvió. |
 | `resolved_at` | timestamp |  | NULL | Cuándo se resolvió. |
@@ -283,17 +283,17 @@ Las que no puede garantizar una clave las comprueba la API.
 2. No se publica un listing, ni se ofrece una planta, de una especie de `invasive_species`.
 3. Un listing tiene de 1 a 5 fotos.
 4. Nadie propone sobre su propio listing.
-5. Cada propuesta ofrece una planta o un listing, nunca los dos ni ninguno. Lo ofrecido es de quien propone. Si es un listing, está `activo` y es de tipo `ofrezco`.
-6. Una persona tiene como máximo una propuesta `pendiente` por listing. Tras un rechazo o una cancelación puede volver a proponer.
-7. Al aceptar una propuesta, el listing pasa a `reservado` y las demás pendientes, a `rechazada`. Al listing ofrecido a cambio le ocurre lo mismo.
-8. La propuesta pasa a `completada` cuando están las dos fechas de confirmación. Sus listings pasan a `completado`.
-9. Solo se cancela una propuesta `aceptada`. Sus listings vuelven a `activo`.
-10. Al retirar un listing, sus propuestas pendientes pasan a `rechazada`.
-11. Solo se valora un intercambio `completada`, una vez por persona. El autor y el valorado son sus dos partes.
+5. Cada propuesta ofrece una planta o un listing, nunca los dos ni ninguno. Lo ofrecido es de quien propone. Si es un listing, está `active` y es de tipo `offer`.
+6. Una persona tiene como máximo una propuesta `pending` por listing. Tras un rechazo o una cancelación puede volver a proponer.
+7. Al aceptar una propuesta, el listing pasa a `reserved` y las demás pendientes, a `rejected`. Al listing ofrecido a cambio le ocurre lo mismo.
+8. La propuesta pasa a `completed` cuando están las dos fechas de confirmación. Sus listings, también.
+9. Solo se cancela una propuesta `accepted`. Sus listings vuelven a `active`.
+10. Al retirar un listing, sus propuestas pendientes pasan a `rejected`.
+11. Solo se valora un intercambio `completed`, una vez por persona. El autor y el valorado son sus dos partes.
 12. Solo las dos partes de una propuesta leen y escriben sus mensajes.
-13. Nadie reporta su propio contenido, ni tiene dos reportes `pendiente` sobre lo mismo.
-14. Solo un `moderador` resuelve reportes. Al resolver se guardan la acción, la nota, el moderador y la fecha.
-15. No se elimina una planta ofrecida en una propuesta `pendiente` o `aceptada`.
+13. Nadie reporta su propio contenido, ni tiene dos reportes `pending` sobre lo mismo.
+14. Solo un `moderator` resuelve reportes. Al resolver se guardan la acción, la nota, el moderador y la fecha.
+15. No se elimina una planta ofrecida en una propuesta `pending` o `accepted`.
 
 **Restricciones UNIQUE:** `users.email`, `plant_types.name`, `invasive_species.scientific_name`, `municipalities` (`name`, `province`) y `ratings` (`proposal_id`, `author_id`).
 

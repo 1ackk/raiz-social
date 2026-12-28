@@ -37,7 +37,8 @@ Usad siempre `localhost` en las dos, no `127.0.0.1`: si no coinciden, el navegad
 ### Formato
 
 - Se envía y se recibe JSON, con la cabecera `Accept: application/json`. Las rutas con fotos se envían como `multipart/form-data`.
-- Rutas, campos y valores van en español, sin tildes y en `snake_case`. Se respetan los nombres propios de Laravel: `data`, `meta`, `links`, `message`, `errors`, `email`, `password` y `created_at`.
+- Rutas, campos y valores van en inglés. Los campos y los valores, en `snake_case`; las rutas de varias palabras, con guiones (`/plant-types`).
+- Los textos que ve la gente van en español: los mensajes de error los escribe la API, y los valores fijos (`offer`, `pending`…) los traduce la SPA al mostrarlos.
 - Todo objeto o lista va dentro de `data`.
 - Fechas con hora en ISO 8601 y UTC (`2027-01-15T17:30:00.000000Z`). Fechas sin hora: `2001-05-20`.
 - Los campos sin valor llegan como `null`, no desaparecen.
@@ -76,11 +77,11 @@ export const api = axios.create({
   headers: { Accept: 'application/json' },
 });
 
-export const pedirCookieCsrf = () =>
+export const requestCsrfCookie = () =>
   api.get('/sanctum/csrf-cookie', { baseURL: 'http://localhost:8000' });
 ```
 
-3. Al cargar la SPA, `GET /usuario` dice si hay sesión: `200` con el usuario, o `401` si es un visitante.
+3. Al cargar la SPA, `GET /user` dice si hay sesión: `200` con el usuario, o `401` si es un visitante.
 
 ### Errores
 
@@ -90,17 +91,17 @@ Todos llevan `message`, un texto en español que se puede mostrar. Los de valida
 {
   "message": "Tienes que tener al menos 14 años para registrarte.",
   "errors": {
-    "fecha_nacimiento": ["Tienes que tener al menos 14 años para registrarte."]
+    "birth_date": ["Tienes que tener al menos 14 años para registrarte."]
   }
 }
 ```
 
-Los de reglas del negocio añaden `codigo`, un valor fijo para que la SPA decida qué hacer sin comparar textos:
+Los de reglas del negocio añaden `code`, un valor fijo para que la SPA decida qué hacer sin comparar textos:
 
 ```json
 {
   "message": "Este listing ya no está disponible.",
-  "codigo": "listing_no_disponible"
+  "code": "listing_not_available"
 }
 ```
 
@@ -108,15 +109,15 @@ Los de reglas del negocio añaden `codigo`, un valor fijo para que la SPA decida
 |---|---|---|
 | `401` | No hay sesión o ha caducado | Lleva a iniciar sesión |
 | `403` | Hay sesión, pero no permiso | Muestra el mensaje |
-| `403` + `cuenta_suspendida` | Un moderador ha suspendido la cuenta. Puede llegar en cualquier ruta privada y la sesión se cierra | Informa de la suspensión y vuelve a la parte pública |
+| `403` + `account_suspended` | Un moderador ha suspendido la cuenta. Puede llegar en cualquier ruta privada y la sesión se cierra | Informa de la suspensión y vuelve a la parte pública |
 | `404` | No existe o ya no es visible | Página de «no encontrado» |
-| `409` | La acción no encaja con el estado actual | Según `codigo` |
+| `409` | La acción no encaja con el estado actual | Según `code` |
 | `413` | La petición entera pesa demasiado | Avisa del tamaño de las fotos |
 | `419` | Ha caducado la protección CSRF | Pide de nuevo la cookie y repite una vez |
 | `422` | Datos no válidos | Muestra cada error junto a su campo, conservando lo escrito |
 | `429` | Demasiados intentos | Pide esperar |
 
-En cada ruta solo se detallan los errores propios. `401` y `cuenta_suspendida` valen para todas las privadas, y `422` para todas las que reciben datos.
+En cada ruta solo se detallan los errores propios. `401` y `account_suspended` valen para todas las privadas, y `422` para todas las que reciben datos.
 
 ## 2. Resumen de rutas
 
@@ -125,72 +126,72 @@ Todas llevan delante `/api`. **Acceso:** «pública» (también visitantes), «s
 | Método y ruta | Para qué | Acceso | Historia | Tarea |
 |---|---|---|---|---|
 | `GET /health` | Comprobar que la API funciona | Pública | — | T09 |
-| `POST /registro` | Crear cuenta | Pública | HU-01 | T15 |
+| `POST /register` | Crear cuenta | Pública | HU-01 | T15 |
 | `POST /login` | Iniciar sesión | Pública | HU-02 | T18 |
 | `POST /logout` | Cerrar sesión | Sesión | HU-02 | T18 |
-| `GET /usuario` | Mis datos | Sesión | HU-02 | T09, T18 |
-| `PATCH /usuario` | Editar mi perfil | Sesión | HU-11 | T32 |
-| `GET /municipios` | Buscar municipios | Pública | HU-01, HU-04 | T15 |
-| `GET /tipos-planta` | Tipos de planta | Pública | HU-03, HU-04 | T22 |
+| `GET /user` | Mis datos | Sesión | HU-02 | T09, T18 |
+| `PATCH /user` | Editar mi perfil | Sesión | HU-11 | T32 |
+| `GET /municipalities` | Buscar municipios | Pública | HU-01, HU-04 | T15 |
+| `GET /plant-types` | Tipos de planta | Pública | HU-03, HU-04 | T22 |
 | `GET /listings` | Explorar y filtrar | Pública | HU-04 | T38 |
 | `GET /listings/{id}` | Ver un listing | Pública | HU-04 | T22 |
 | `POST /listings` | Publicar | Sesión | HU-03 | T22 |
-| `POST /listings/{id}/retirar` | Retirar un listing mío | Sesión | HU-03 | T22 |
-| `GET /usuario/listings` | Mis listings | Sesión | HU-03 | T22 |
-| `GET /usuario/plantas` | Mi jardín | Sesión | HU-05 | T20 |
-| `POST /plantas` | Añadir planta | Sesión | HU-05 | T20 |
-| `PATCH /plantas/{id}` | Editar planta | Sesión | HU-05 | T20 |
-| `DELETE /plantas/{id}` | Eliminar planta | Sesión | HU-05 | T20 |
-| `POST /listings/{id}/propuestas` | Proponer un intercambio | Sesión | HU-06 | T26 |
-| `GET /propuestas` | Mis intercambios | Sesión | HU-06, HU-07 | T26 |
-| `GET /propuestas/{id}` | Ver una propuesta | Sesión | HU-06, HU-07 | T26 |
-| `POST /propuestas/{id}/aceptar` | Aceptar | Sesión | HU-07 | T30 |
-| `POST /propuestas/{id}/rechazar` | Rechazar | Sesión | HU-07 | T30 |
-| `POST /propuestas/{id}/completar` | Confirmar que se ha hecho | Sesión | HU-08 | T33 |
-| `POST /propuestas/{id}/cancelar` | Cancelar un intercambio aceptado | Sesión | HU-08 | T33 |
-| `POST /propuestas/{id}/valoracion` | Valorar a la otra persona | Sesión | HU-09 | T35 |
-| `GET /usuarios/{id}` | Perfil de un usuario | Sesión | HU-11 | T32 |
-| `GET /usuarios/{id}/plantas` | Su jardín | Sesión | HU-11 | T32 |
-| `GET /usuarios/{id}/valoraciones` | Valoraciones que ha recibido | Sesión | HU-09, HU-11 | T35 |
-| `GET /notificaciones` | Centro de avisos | Sesión | HU-10 | T36 |
-| `POST /notificaciones/{id}/leer` | Marcar un aviso como leído | Sesión | HU-10 | T36 |
-| `POST /notificaciones/leer-todas` | Marcar todos como leídos | Sesión | HU-10 | T36 |
+| `POST /listings/{id}/withdraw` | Retirar un listing mío | Sesión | HU-03 | T22 |
+| `GET /user/listings` | Mis listings | Sesión | HU-03 | T22 |
+| `GET /user/plants` | Mi jardín | Sesión | HU-05 | T20 |
+| `POST /plants` | Añadir planta | Sesión | HU-05 | T20 |
+| `PATCH /plants/{id}` | Editar planta | Sesión | HU-05 | T20 |
+| `DELETE /plants/{id}` | Eliminar planta | Sesión | HU-05 | T20 |
+| `POST /listings/{id}/proposals` | Proponer un intercambio | Sesión | HU-06 | T26 |
+| `GET /proposals` | Mis intercambios | Sesión | HU-06, HU-07 | T26 |
+| `GET /proposals/{id}` | Ver una propuesta | Sesión | HU-06, HU-07 | T26 |
+| `POST /proposals/{id}/accept` | Aceptar | Sesión | HU-07 | T30 |
+| `POST /proposals/{id}/reject` | Rechazar | Sesión | HU-07 | T30 |
+| `POST /proposals/{id}/complete` | Confirmar que se ha hecho | Sesión | HU-08 | T33 |
+| `POST /proposals/{id}/cancel` | Cancelar un intercambio aceptado | Sesión | HU-08 | T33 |
+| `POST /proposals/{id}/rating` | Valorar a la otra persona | Sesión | HU-09 | T35 |
+| `GET /users/{id}` | Perfil de un usuario | Sesión | HU-11 | T32 |
+| `GET /users/{id}/plants` | Su jardín | Sesión | HU-11 | T32 |
+| `GET /users/{id}/ratings` | Valoraciones que ha recibido | Sesión | HU-09, HU-11 | T35 |
+| `GET /notifications` | Centro de avisos | Sesión | HU-10 | T36 |
+| `POST /notifications/{id}/read` | Marcar un aviso como leído | Sesión | HU-10 | T36 |
+| `POST /notifications/read-all` | Marcar todos como leídos | Sesión | HU-10 | T36 |
 | `POST /broadcasting/auth` | Autorizar el canal en tiempo real | Sesión | HU-10, HU-14 | T36 |
-| `GET /propuestas/{id}/mensajes` | Leer la conversación | Sesión | HU-14 | T40 |
-| `POST /propuestas/{id}/mensajes` | Enviar un mensaje | Sesión | HU-14 | T40 |
-| `POST /propuestas/{id}/mensajes/leer` | Marcar la conversación como leída | Sesión | HU-14 | T40 |
-| `POST /reportes` | Reportar | Sesión | HU-12 | T27 |
-| `GET /moderacion/reportes` | Lista de reportes | Moderador | HU-13 | T29 |
-| `GET /moderacion/reportes/{id}` | Ver un reporte y su historial | Moderador | HU-13 | T29 |
-| `POST /moderacion/reportes/{id}/resolver` | Resolver un reporte | Moderador | HU-13 | T29 |
-| `GET /moderacion/usuarios` | Usuarios suspendidos | Moderador | HU-13 | T29 |
-| `POST /moderacion/usuarios/{id}/reactivar` | Reactivar a un usuario | Moderador | HU-13 | T29 |
+| `GET /proposals/{id}/messages` | Leer la conversación | Sesión | HU-14 | T40 |
+| `POST /proposals/{id}/messages` | Enviar un mensaje | Sesión | HU-14 | T40 |
+| `POST /proposals/{id}/messages/read` | Marcar la conversación como leída | Sesión | HU-14 | T40 |
+| `POST /reports` | Reportar | Sesión | HU-12 | T27 |
+| `GET /moderation/reports` | Lista de reportes | Moderador | HU-13 | T29 |
+| `GET /moderation/reports/{id}` | Ver un reporte y su historial | Moderador | HU-13 | T29 |
+| `POST /moderation/reports/{id}/resolve` | Resolver un reporte | Moderador | HU-13 | T29 |
+| `GET /moderation/users` | Usuarios suspendidos | Moderador | HU-13 | T29 |
+| `POST /moderation/users/{id}/reactivate` | Reactivar a un usuario | Moderador | HU-13 | T29 |
 
 `GET /health` devuelve `200` con `{"status": "ok", "database": "ok"}`, o `503` con `{"status": "error", "database": "error"}` si no conecta con la base de datos.
 
 ## 3. Registro y sesión (HU-01 y HU-02)
 
-### `POST /registro`
+### `POST /register`
 
 ```json
 {
-  "nombre": "Lucía Martínez",
+  "name": "Lucía Martínez",
   "email": "lucia@example.com",
   "password": "hiedra-verde-22",
-  "fecha_nacimiento": "2001-05-20",
-  "municipio_id": 30,
-  "acepta_privacidad": true
+  "birth_date": "2001-05-20",
+  "municipality_id": 30,
+  "privacy_accepted": true
 }
 ```
 
 | Campo | Reglas |
 |---|---|
-| `nombre` | Obligatorio, máximo 60 caracteres. Es el nombre público; puede repetirse |
+| `name` | Obligatorio, máximo 60 caracteres. Es el nombre público; puede repetirse |
 | `email` | Obligatorio, correo válido y sin registrar |
 | `password` | Obligatorio, mínimo 8 caracteres |
-| `fecha_nacimiento` | Obligatoria. Hay que tener 14 años cumplidos |
-| `municipio_id` | Obligatorio, un `id` de `GET /municipios` |
-| `acepta_privacidad` | Obligatorio y `true` |
+| `birth_date` | Obligatoria. Hay que tener 14 años cumplidos |
+| `municipality_id` | Obligatorio, un `id` de `GET /municipalities` |
+| `privacy_accepted` | Obligatorio y `true` |
 
 **`201`**: crea la cuenta, deja la sesión iniciada y devuelve el [usuario propio](#el-usuario-propio).
 
@@ -204,14 +205,14 @@ Todas llevan delante `/api`. **Acceso:** «pública» (también visitantes), «s
 
 | Error | Cuándo |
 |---|---|
-| `422` + `credenciales_incorrectas` | El correo o la contraseña no son correctos. No lleva `errors`, para no indicar cuál ha fallado |
-| `403` + `cuenta_suspendida` | Los datos son correctos, pero la cuenta está suspendida |
+| `422` + `invalid_credentials` | El correo o la contraseña no son correctos. No lleva `errors`, para no indicar cuál ha fallado |
+| `403` + `account_suspended` | Los datos son correctos, pero la cuenta está suspendida |
 | `429` | Más de 5 intentos fallidos en un minuto |
 
 ```json
 {
   "message": "El correo o la contraseña no son correctos.",
-  "codigo": "credenciales_incorrectas"
+  "code": "invalid_credentials"
 }
 ```
 
@@ -221,51 +222,51 @@ Sin cuerpo. **`204`** sin contenido.
 
 ### El usuario propio
 
-Lo devuelven `POST /registro`, `POST /login`, `GET /usuario` y `PATCH /usuario`. Es el único sitio donde salen el correo y la fecha de nacimiento.
+Lo devuelven `POST /register`, `POST /login`, `GET /user` y `PATCH /user`. Es el único sitio donde salen el correo y la fecha de nacimiento.
 
 ```json
 {
   "data": {
     "id": 7,
-    "nombre": "Lucía Martínez",
+    "name": "Lucía Martínez",
     "email": "lucia@example.com",
-    "fecha_nacimiento": "2001-05-20",
-    "rol": "usuario",
-    "foto_url": null,
-    "descripcion": null,
-    "municipio": { "id": 30, "nombre": "Murcia", "provincia": "Murcia" },
-    "reputacion": { "media": null, "intercambios_completados": 0 },
-    "notificaciones_no_leidas": 0,
+    "birth_date": "2001-05-20",
+    "role": "user",
+    "photo_url": null,
+    "bio": null,
+    "municipality": { "id": 30, "name": "Murcia", "province": "Murcia" },
+    "reputation": { "average": null, "completed_exchanges": 0 },
+    "unread_notifications": 0,
     "created_at": "2027-01-15T17:30:00.000000Z"
   }
 }
 ```
 
-`rol` es `usuario` o `moderador`. `notificaciones_no_leidas` vale `0` hasta que exista HU-10.
+`role` es `user` o `moderator`. `unread_notifications` vale `0` hasta que exista HU-10.
 
 ## 4. Datos de referencia
 
-### `GET /municipios?buscar=mur`
+### `GET /municipalities?search=mur`
 
-Para el campo de municipio con autocompletado. `buscar` es obligatorio, de 2 caracteres como mínimo, y no distingue tildes ni mayúsculas. Devuelve 20 resultados como máximo, sin paginar.
+Para el campo de municipio con autocompletado. `search` es obligatorio, de 2 caracteres como mínimo, y no distingue tildes ni mayúsculas. Devuelve 20 resultados como máximo, sin paginar.
 
 ```json
 {
   "data": [
-    { "id": 30, "nombre": "Murcia", "provincia": "Murcia" }
+    { "id": 30, "name": "Murcia", "province": "Murcia" }
   ]
 }
 ```
 
-### `GET /tipos-planta`
+### `GET /plant-types`
 
 Todos, sin paginar. Los valores definitivos los fija T13.
 
 ```json
 {
   "data": [
-    { "id": 1, "nombre": "Interior" },
-    { "id": 2, "nombre": "Cactus y suculentas" }
+    { "id": 1, "name": "Interior" },
+    { "id": 2, "name": "Cactus y suculentas" }
   ]
 }
 ```
@@ -278,21 +279,21 @@ Todos, sin paginar. Los valores definitivos los fija T13.
 {
   "data": {
     "id": 15,
-    "tipo": "ofrezco",
-    "formato": "esqueje",
-    "especie": "Monstera deliciosa",
-    "tipo_planta": { "id": 1, "nombre": "Interior" },
-    "descripcion": "Esqueje enraizado en agua, con dos hojas.",
-    "fotos": [
-      { "id": 40, "foto_url": "http://localhost:8000/storage/listings/40.webp" }
+    "type": "offer",
+    "format": "cutting",
+    "species": "Monstera deliciosa",
+    "plant_type": { "id": 1, "name": "Interior" },
+    "description": "Esqueje enraizado en agua, con dos hojas.",
+    "photos": [
+      { "id": 40, "photo_url": "http://localhost:8000/storage/listings/40.webp" }
     ],
-    "estado": "activo",
-    "municipio": { "id": 30, "nombre": "Murcia", "provincia": "Murcia" },
-    "usuario": {
+    "status": "active",
+    "municipality": { "id": 30, "name": "Murcia", "province": "Murcia" },
+    "user": {
       "id": 7,
-      "nombre": "Lucía Martínez",
-      "foto_url": null,
-      "reputacion": { "media": 4.5, "intercambios_completados": 3 }
+      "name": "Lucía Martínez",
+      "photo_url": null,
+      "reputation": { "average": 4.5, "completed_exchanges": 3 }
     },
     "created_at": "2027-01-15T17:30:00.000000Z"
   }
@@ -301,30 +302,30 @@ Todos, sin paginar. Los valores definitivos los fija T13.
 
 | Campo | Valores |
 |---|---|
-| `tipo` | `ofrezco`, `busco` |
-| `formato` | `planta`, `esqueje`, `semilla` |
-| `estado` | `activo`, `reservado` (propuesta aceptada), `completado`, `retirado` |
+| `type` | `offer`, `wanted` |
+| `format` | `plant`, `cutting`, `seed` |
+| `status` | `active`, `reserved` (propuesta aceptada), `completed`, `withdrawn` |
 
 El municipio es el del perfil de quien publica: no se pide al publicar y, si cambia en el perfil, cambia en sus listings.
 
 ### `GET /listings`
 
-Lista paginada de listings `activo`, del más reciente al más antiguo. Los filtros son opcionales y se cumplen todos a la vez:
+Lista paginada de listings `active`, del más reciente al más antiguo. Los filtros son opcionales y se cumplen todos a la vez:
 
 | Parámetro | Ejemplo |
 |---|---|
-| `municipio_id` | `30` |
-| `tipo_planta_id` | `1` |
-| `tipo` | `ofrezco` |
+| `municipality_id` | `30` |
+| `plant_type_id` | `1` |
+| `type` | `offer` |
 | `page` | `2` |
 
-Sin `municipio_id` devuelve los de **todas** las zonas. Para que un usuario con sesión vea primero su zona, la SPA envía el `municipio_id` de su perfil como filtro ya elegido, y así puede quitarlo.
+Sin `municipality_id` devuelve los de **todas** las zonas. Para que un usuario con sesión vea primero su zona, la SPA envía el `municipality_id` de su perfil como filtro ya elegido, y así puede quitarlo.
 
 Si nada cumple los filtros llega `200` con `"data": []`, y la SPA sugiere ampliar la búsqueda.
 
 ### `GET /listings/{id}`
 
-**`200`**: el listing. Uno `retirado` da `404`, salvo a su dueño.
+**`200`**: el listing. Uno `withdrawn` da `404`, salvo a su dueño.
 
 ### `POST /listings`
 
@@ -332,14 +333,14 @@ Se envía como `multipart/form-data`:
 
 | Campo | Reglas |
 |---|---|
-| `tipo` | Obligatorio: `ofrezco` o `busco` |
-| `formato` | Obligatorio: `planta`, `esqueje` o `semilla` |
-| `especie` | Obligatorio, texto de 120 caracteres como máximo |
-| `tipo_planta_id` | Obligatorio, un `id` de `GET /tipos-planta` |
-| `descripcion` | Obligatoria, máximo 1000 caracteres |
-| `fotos[]` | De 1 a 5 fotos, 5 MB cada una |
+| `type` | Obligatorio: `offer` o `wanted` |
+| `format` | Obligatorio: `plant`, `cutting` o `seed` |
+| `species` | Obligatorio, texto de 120 caracteres como máximo |
+| `plant_type_id` | Obligatorio, un `id` de `GET /plant-types` |
+| `description` | Obligatoria, máximo 1000 caracteres |
+| `photos[]` | De 1 a 5 fotos, 5 MB cada una |
 
-**`201`**: el listing, en estado `activo`.
+**`201`**: el listing, en estado `active`.
 
 Si la especie está en el catálogo de invasoras, `422` con el motivo en su campo. El servidor compara sin distinguir tildes ni mayúsculas, con el nombre científico y los comunes:
 
@@ -347,25 +348,25 @@ Si la especie está en el catálogo de invasoras, `422` con el motivo en su camp
 {
   "message": "Esta especie está en el Catálogo español de especies exóticas invasoras (RD 630/2013) y no se puede intercambiar.",
   "errors": {
-    "especie": ["Esta especie está en el Catálogo español de especies exóticas invasoras (RD 630/2013) y no se puede intercambiar."]
+    "species": ["Esta especie está en el Catálogo español de especies exóticas invasoras (RD 630/2013) y no se puede intercambiar."]
   }
 }
 ```
 
-Los errores de una foto llegan con su posición, empezando en 0: `fotos.0`, `fotos.1`…
+Los errores de una foto llegan con su posición, empezando en 0: `photos.0`, `photos.1`…
 
-### `POST /listings/{id}/retirar`
+### `POST /listings/{id}/withdraw`
 
-Sin cuerpo. **`200`**: el listing, ya `retirado`. Sus propuestas pendientes pasan a `rechazada`.
+Sin cuerpo. **`200`**: el listing, ya `withdrawn`. Sus propuestas pendientes pasan a `rejected`.
 
 | Error | Cuándo |
 |---|---|
 | `403` | El listing no es mío |
-| `409` + `listing_no_activo` | Está reservado, completado o ya retirado |
+| `409` + `listing_not_active` | Está reservado, completado o ya retirado |
 
-### `GET /usuario/listings`
+### `GET /user/listings`
 
-Mis listings en cualquier estado, paginados. Admite `estado` y `tipo` como filtros.
+Mis listings en cualquier estado, paginados. Admite `status` y `type` como filtros.
 
 ## 6. Mi jardín (HU-05)
 
@@ -375,44 +376,44 @@ Mis listings en cualquier estado, paginados. Admite `estado` y `tipo` como filtr
 {
   "data": {
     "id": 21,
-    "nombre": "La del salón",
-    "especie": "Epipremnum aureum",
-    "foto_url": "http://localhost:8000/storage/plantas/21.webp",
+    "name": "La del salón",
+    "species": "Epipremnum aureum",
+    "photo_url": "http://localhost:8000/storage/plants/21.webp",
     "created_at": "2027-01-15T17:30:00.000000Z"
   }
 }
 ```
 
-### `GET /usuario/plantas`
+### `GET /user/plants`
 
 Mis plantas, paginadas, de la más reciente a la más antigua. Con el jardín vacío, `"data": []`.
 
-### `POST /plantas`
+### `POST /plants`
 
-`multipart/form-data` con `nombre` (máximo 60 caracteres), `especie` (máximo 120) y `foto`, los tres obligatorios. **`201`**: la planta.
+`multipart/form-data` con `name` (máximo 60 caracteres), `species` (máximo 120) y `photo`, los tres obligatorios. **`201`**: la planta.
 
-### `PATCH /plantas/{id}`
+### `PATCH /plants/{id}`
 
 Los mismos campos, pero solo los que cambian. Con foto nueva se envía como `POST` con `_method=PATCH`. **`200`**: la planta. `403` si no es mía.
 
-### `DELETE /plantas/{id}`
+### `DELETE /plants/{id}`
 
 **`204`** sin contenido.
 
 | Error | Cuándo |
 |---|---|
 | `403` | La planta no es mía |
-| `409` + `planta_en_propuesta` | La he ofrecido en una propuesta pendiente o aceptada |
+| `409` + `plant_in_proposal` | La he ofrecido en una propuesta pendiente o aceptada |
 
 ## 7. Propuestas e intercambios (HU-06 a HU-08)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> pendiente: proponer
-    pendiente --> aceptada: acepta el propietario
-    pendiente --> rechazada: rechaza, acepta otra o retira el listing
-    aceptada --> completada: confirman las dos partes
-    aceptada --> cancelada: cancela una de las partes
+    [*] --> pending: proponer
+    pending --> accepted: acepta el propietario
+    pending --> rejected: rechaza, acepta otra o retira el listing
+    accepted --> completed: confirman las dos partes
+    accepted --> cancelled: cancela una de las partes
 ```
 
 ### La propuesta
@@ -421,122 +422,122 @@ stateDiagram-v2
 {
   "data": {
     "id": 42,
-    "estado": "aceptada",
-    "mensaje": "¿Te interesa un esqueje de poto?",
+    "status": "accepted",
+    "message": "¿Te interesa un esqueje de poto?",
     "listing": {
       "id": 15,
-      "tipo": "ofrezco",
-      "formato": "esqueje",
-      "especie": "Monstera deliciosa",
-      "foto_url": "http://localhost:8000/storage/listings/40.webp",
-      "estado": "reservado"
+      "type": "offer",
+      "format": "cutting",
+      "species": "Monstera deliciosa",
+      "photo_url": "http://localhost:8000/storage/listings/40.webp",
+      "status": "reserved"
     },
-    "ofrece": {
-      "origen": "planta",
+    "offered": {
+      "source": "plant",
       "id": 21,
-      "especie": "Epipremnum aureum",
-      "foto_url": "http://localhost:8000/storage/plantas/21.webp"
+      "species": "Epipremnum aureum",
+      "photo_url": "http://localhost:8000/storage/plants/21.webp"
     },
-    "propietario": { "id": 7, "nombre": "Lucía Martínez", "foto_url": null, "reputacion": { "media": 4.5, "intercambios_completados": 3 } },
-    "proponente": { "id": 9, "nombre": "Pablo Ruiz", "foto_url": null, "reputacion": { "media": null, "intercambios_completados": 0 } },
-    "confirmaciones": { "propietario": true, "proponente": false },
-    "puede_valorar": false,
-    "mi_valoracion": null,
-    "mensajes_no_leidos": 0,
+    "owner": { "id": 7, "name": "Lucía Martínez", "photo_url": null, "reputation": { "average": 4.5, "completed_exchanges": 3 } },
+    "proposer": { "id": 9, "name": "Pablo Ruiz", "photo_url": null, "reputation": { "average": null, "completed_exchanges": 0 } },
+    "confirmations": { "owner": true, "proposer": false },
+    "can_rate": false,
+    "my_rating": null,
+    "unread_messages": 0,
     "created_at": "2027-01-16T10:00:00.000000Z",
-    "aceptada_at": "2027-01-16T12:00:00.000000Z",
-    "completada_at": null,
-    "cancelada_at": null,
-    "cancelada_por_id": null
+    "accepted_at": "2027-01-16T12:00:00.000000Z",
+    "completed_at": null,
+    "cancelled_at": null,
+    "cancelled_by_id": null
   }
 }
 ```
 
-- `ofrece.origen` es `planta` (de «Mi jardín») o `listing`, y `ofrece.id` es el de esa planta o ese listing.
-- `confirmaciones` dice quién ha pulsado «Marcar como completado». Ahí se ve si falta la otra parte.
-- `cancelada_por_id` es el `id` del usuario que canceló, o `null`.
-- `puede_valorar` es `true` si está completada y aún no he valorado.
-- `mensajes_no_leidos` vale `0` hasta que exista HU-14.
+- `offered.source` es `plant` (de «Mi jardín») o `listing`, y `offered.id` es el de esa planta o ese listing.
+- `confirmations` dice quién ha pulsado «Marcar como completado». Ahí se ve si falta la otra parte.
+- `cancelled_by_id` es el `id` del usuario que canceló, o `null`.
+- `can_rate` es `true` si está completada y aún no he valorado.
+- `unread_messages` vale `0` hasta que exista HU-14.
 
-### `POST /listings/{id}/propuestas`
+### `POST /listings/{id}/proposals`
 
 Se envía **uno** de los dos campos de lo que se ofrece, y el mensaje si se quiere:
 
 ```json
 {
-  "planta_ofrecida_id": 21,
-  "mensaje": "¿Te interesa un esqueje de poto?"
+  "offered_plant_id": 21,
+  "message": "¿Te interesa un esqueje de poto?"
 }
 ```
 
 | Campo | Reglas |
 |---|---|
-| `planta_ofrecida_id` | Una planta de mi jardín |
-| `listing_ofrecido_id` | Un listing mío, `activo` y de tipo `ofrezco` |
-| `mensaje` | Opcional, máximo 500 caracteres |
+| `offered_plant_id` | Una planta de mi jardín |
+| `offered_listing_id` | Un listing mío, `active` y de tipo `offer` |
+| `message` | Opcional, máximo 500 caracteres |
 
-**`201`**: la propuesta, en estado `pendiente`.
+**`201`**: la propuesta, en estado `pending`.
 
 | Error | Cuándo | Qué hace la SPA |
 |---|---|---|
 | `403` | El listing es mío | No debería mostrar el botón |
-| `409` + `listing_no_disponible` | Ya está reservado, completado o retirado | Informa y vuelve al listado |
-| `409` + `propuesta_duplicada` | Ya tengo una pendiente para ese listing | Informa y enlaza la existente |
-| `422` en `planta_ofrecida_id` | La planta ofrecida es de una especie invasora | Muestra el motivo |
+| `409` + `listing_not_available` | Ya está reservado, completado o retirado | Informa y vuelve al listado |
+| `409` + `duplicate_proposal` | Ya tengo una pendiente para ese listing | Informa y enlaza la existente |
+| `422` en `offered_plant_id` | La planta ofrecida es de una especie invasora | Muestra el motivo |
 
 ```json
 {
   "message": "Ya tienes una propuesta pendiente para este listing.",
-  "codigo": "propuesta_duplicada",
-  "propuesta_id": 42
+  "code": "duplicate_proposal",
+  "proposal_id": 42
 }
 ```
 
-Si no hay nada que ofrecer (`GET /usuario/plantas` y `GET /usuario/listings?estado=activo&tipo=ofrezco` llegan vacías), la SPA sugiere publicar un listing o añadir una planta.
+Si no hay nada que ofrecer (`GET /user/plants` y `GET /user/listings?status=active&type=offer` llegan vacías), la SPA sugiere publicar un listing o añadir una planta.
 
-### `GET /propuestas`
+### `GET /proposals`
 
 Lista paginada de mis propuestas, de la más reciente a la más antigua.
 
 | Parámetro | Valores |
 |---|---|
-| `bandeja` | `recibidas` (sobre mis listings) o `enviadas`. Sin él, todas |
-| `estado` | `pendiente`, `aceptada`, `rechazada`, `completada` o `cancelada` |
+| `box` | `received` (sobre mis listings) o `sent`. Sin él, todas |
+| `status` | `pending`, `accepted`, `rejected`, `completed` o `cancelled` |
 
-### `GET /propuestas/{id}`
+### `GET /proposals/{id}`
 
 **`200`**: la propuesta. `403` si no soy una de las dos partes.
 
-### `POST /propuestas/{id}/aceptar` y `POST /propuestas/{id}/rechazar`
+### `POST /proposals/{id}/accept` y `POST /proposals/{id}/reject`
 
 Sin cuerpo. Solo el propietario del listing. **`200`**: la propuesta actualizada.
 
-Al aceptar, el listing pasa a `reservado` y las demás propuestas pendientes sobre él, a `rechazada`. Si a cambio se ofrecía un listing, le ocurre lo mismo.
+Al aceptar, el listing pasa a `reserved` y las demás propuestas pendientes sobre él, a `rejected`. Si a cambio se ofrecía un listing, le ocurre lo mismo.
 
 | Error | Cuándo |
 |---|---|
 | `403` | No soy el propietario del listing |
-| `409` + `propuesta_no_pendiente` | Ya se había aceptado o rechazado |
-| `409` + `oferta_no_disponible` | Solo al aceptar: el listing que se ofrecía a cambio ya no está activo |
+| `409` + `proposal_not_pending` | Ya se había aceptado o rechazado |
+| `409` + `offer_not_available` | Solo al aceptar: el listing que se ofrecía a cambio ya no está activo |
 
-### `POST /propuestas/{id}/completar`
+### `POST /proposals/{id}/complete`
 
 Sin cuerpo. Cualquiera de las dos partes. **`200`**: la propuesta actualizada.
 
-- Con la primera confirmación sigue `aceptada` y cambia `confirmaciones`. Repetirla no tiene efecto.
-- Con la segunda pasa a `completada`, y sus listings, a `completado`.
+- Con la primera confirmación sigue `accepted` y cambia `confirmations`. Repetirla no tiene efecto.
+- Con la segunda pasa a `completed`, y sus listings también.
 
 | Error | Cuándo |
 |---|---|
 | `403` | No soy una de las dos partes |
-| `409` + `propuesta_no_aceptada` | La propuesta no está `aceptada` |
+| `409` + `proposal_not_accepted` | La propuesta no está `accepted` |
 
-### `POST /propuestas/{id}/cancelar`
+### `POST /proposals/{id}/cancel`
 
-Sin cuerpo. Cualquiera de las dos partes, por ejemplo si la otra no se presenta. Se puede mientras no hayan confirmado las dos, aunque ya lo haya hecho una. **`200`**: la propuesta, ya `cancelada`.
+Sin cuerpo. Cualquiera de las dos partes, por ejemplo si la otra no se presenta. Se puede mientras no hayan confirmado las dos, aunque ya lo haya hecho una. **`200`**: la propuesta, ya `cancelled`.
 
-- Los listings que estaban `reservado` por ella vuelven a `activo` y aparecen de nuevo en las búsquedas.
-- Las propuestas que se rechazaron al aceptarla siguen `rechazada`, pero esas personas pueden volver a proponer.
+- Los listings que estaban `reserved` por ella vuelven a `active` y aparecen de nuevo en las búsquedas.
+- Las propuestas que se rechazaron al aceptarla siguen `rejected`, pero esas personas pueden volver a proponer.
 - Se avisa a la otra parte. Un intercambio cancelado no se puede valorar ni cuenta para la reputación.
 
 No se puede deshacer, así que la SPA pide confirmación antes.
@@ -544,344 +545,335 @@ No se puede deshacer, así que la SPA pide confirmación antes.
 | Error | Cuándo |
 |---|---|
 | `403` | No soy una de las dos partes |
-| `409` + `propuesta_no_aceptada` | La propuesta no está `aceptada` |
+| `409` + `proposal_not_accepted` | La propuesta no está `accepted` |
 
 ## 8. Valoraciones (HU-09)
 
-### `POST /propuestas/{id}/valoracion`
+### `POST /proposals/{id}/rating`
 
 ```json
-{ "estrellas": 5, "comentario": "Puntual y la planta estaba perfecta." }
+{ "stars": 5, "comment": "Puntual y la planta estaba perfecta." }
 ```
 
-`estrellas` es un entero de 1 a 5. `comentario` es opcional, de 500 caracteres como máximo. **`201`**:
+`stars` es un entero de 1 a 5. `comment` es opcional, de 500 caracteres como máximo. **`201`**:
 
 ```json
 {
   "data": {
     "id": 3,
-    "estrellas": 5,
-    "comentario": "Puntual y la planta estaba perfecta.",
-    "autor": { "id": 9, "nombre": "Pablo Ruiz", "foto_url": null },
+    "stars": 5,
+    "comment": "Puntual y la planta estaba perfecta.",
+    "author": { "id": 9, "name": "Pablo Ruiz", "photo_url": null },
     "created_at": "2027-01-20T18:00:00.000000Z"
   }
 }
 ```
 
-Es el mismo objeto que llega en `mi_valoracion`.
+Es el mismo objeto que llega en `my_rating`.
 
 | Error | Cuándo |
 |---|---|
 | `403` | No soy una de las dos partes |
-| `409` + `propuesta_no_completada` | El intercambio no está completado |
-| `409` + `ya_valorada` | Ya lo he valorado |
+| `409` + `proposal_not_completed` | El intercambio no está completado |
+| `409` + `already_rated` | Ya lo he valorado |
 
-### `GET /usuarios/{id}/valoraciones`
+### `GET /users/{id}/ratings`
 
 Las que ha recibido, paginadas, de la más reciente a la más antigua.
 
 ### La reputación
 
-`media` tiene un decimal, o es `null` si nadie le ha valorado: entonces se muestra «Nuevo en RaízSocial». `intercambios_completados` cuenta los completados, valorados o no.
+`average` tiene un decimal, o es `null` si nadie le ha valorado: entonces se muestra «Nuevo en RaízSocial». `completed_exchanges` cuenta los completados, valorados o no.
 
 ## 9. Perfil (HU-11)
 
-### `PATCH /usuario`
+### `PATCH /user`
 
-`nombre`, `foto`, `descripcion` (máximo 500 caracteres) y `municipio_id`; solo los que cambian. Con foto, `POST` con `_method=PATCH`. **`200`**: el [usuario propio](#el-usuario-propio).
+`name`, `photo`, `bio` (máximo 500 caracteres) y `municipality_id`; solo los que cambian. Con foto, `POST` con `_method=PATCH`. **`200`**: el [usuario propio](#el-usuario-propio).
 
-### `GET /usuarios/{id}`
+### `GET /users/{id}`
 
 ```json
 {
   "data": {
     "id": 7,
-    "nombre": "Lucía Martínez",
-    "foto_url": null,
-    "descripcion": "Me encantan las plantas de interior.",
-    "municipio": { "id": 30, "nombre": "Murcia", "provincia": "Murcia" },
-    "reputacion": { "media": 4.5, "intercambios_completados": 3 },
-    "chat_propuesta_id": 42,
+    "name": "Lucía Martínez",
+    "photo_url": null,
+    "bio": "Me encantan las plantas de interior.",
+    "municipality": { "id": 30, "name": "Murcia", "province": "Murcia" },
+    "reputation": { "average": 4.5, "completed_exchanges": 3 },
+    "chat_proposal_id": 42,
     "created_at": "2027-01-15T17:30:00.000000Z"
   }
 }
 ```
 
-`chat_propuesta_id` es la propuesta más reciente entre esa persona y yo. Si es `null`, no se muestra la opción de chatear.
+`chat_proposal_id` es la propuesta más reciente entre esa persona y yo. Si es `null`, no se muestra la opción de chatear.
 
-### `GET /usuarios/{id}/plantas`
+### `GET /users/{id}/plants`
 
 Su jardín, paginado, con el mismo formato que [la planta](#la-planta).
 
 ## 10. Notificaciones y tiempo real (HU-10)
 
-### `GET /notificaciones`
+### `GET /notifications`
 
-Lista paginada, de la más reciente a la más antigua. `meta` lleva además `no_leidas`, para el contador.
+Lista paginada, de la más reciente a la más antigua. `meta` lleva además `unread`, para el contador.
 
 ```json
 {
   "data": [
     {
       "id": "9d3f6c1e-6b1a-4f0e-9a51-2f6f0c1b7a10",
-      "tipo": "propuesta_recibida",
-      "texto": "Pablo Ruiz te propone un intercambio por tu Monstera deliciosa.",
-      "propuesta_id": 42,
-      "leida_at": null,
+      "type": "proposal_received",
+      "text": "Pablo Ruiz te propone un intercambio por tu Monstera deliciosa.",
+      "proposal_id": 42,
+      "read_at": null,
       "created_at": "2027-01-16T10:00:00.000000Z"
     }
   ],
-  "links": { "first": "http://localhost:8000/api/notificaciones?page=1", "last": "http://localhost:8000/api/notificaciones?page=1", "prev": null, "next": null },
-  "meta": { "current_page": 1, "last_page": 1, "per_page": 12, "total": 1, "no_leidas": 1 }
+  "links": { "first": "http://localhost:8000/api/notifications?page=1", "last": "http://localhost:8000/api/notifications?page=1", "prev": null, "next": null },
+  "meta": { "current_page": 1, "last_page": 1, "per_page": 12, "total": 1, "unread": 1 }
 }
 ```
 
-| `tipo` | Quién lo recibe |
+| `type` | Quién lo recibe |
 |---|---|
-| `propuesta_recibida` | El propietario del listing |
-| `propuesta_aceptada`, `propuesta_rechazada` | Quien propuso |
-| `intercambio_confirmado` | La parte que falta por confirmar |
-| `intercambio_completado` | La parte que confirmó primero |
-| `intercambio_cancelado` | La parte que no ha cancelado |
-| `recordatorio_confirmacion` | La parte que falta, a los 3 días |
-| `reporte_resuelto` | Quien envió el reporte |
-| `aviso_moderacion` | El usuario avisado por un moderador |
+| `proposal_received` | El propietario del listing |
+| `proposal_accepted`, `proposal_rejected` | Quien propuso |
+| `exchange_confirmed` | La parte que falta por confirmar |
+| `exchange_completed` | La parte que confirmó primero |
+| `exchange_cancelled` | La parte que no ha cancelado |
+| `confirmation_reminder` | La parte que falta, a los 3 días |
+| `report_resolved` | Quien envió el reporte |
+| `moderation_notice` | El usuario avisado por un moderador |
 
-Los dos últimos llevan `propuesta_id` a `null`.
+Los dos últimos llevan `proposal_id` a `null`.
 
-### `POST /notificaciones/{id}/leer` y `POST /notificaciones/leer-todas`
+### `POST /notifications/{id}/read` y `POST /notifications/read-all`
 
 Sin cuerpo. **`204`** sin contenido.
 
 ### Canal en tiempo real
 
-La SPA escucha con Laravel Echo un único canal privado, `usuario.{id}`, con el `id` propio. Echo lo autoriza en `POST /broadcasting/auth`.
+La SPA escucha con Laravel Echo un único canal privado, `user.{id}`, con el `id` propio. Echo lo autoriza en `POST /broadcasting/auth`.
 
 | Qué llega | Cómo se escucha | Contenido |
 |---|---|---|
-| Un aviso | `.notification(fn)` | El mismo objeto que en `GET /notificaciones` |
-| Un mensaje de chat | `.listen('.mensaje.nuevo', fn)` | El mismo objeto que en [Chat](#11-chat-hu-14) |
+| Un aviso | `.notification(fn)` | El mismo objeto que en `GET /notifications` |
+| Un mensaje de chat | `.listen('.message.new', fn)` | El mismo objeto que en [Chat](#11-chat-hu-14) |
 
 ```js
-echo.private(`usuario.${usuario.id}`)
-  .notification((aviso) => sumarNoLeido(aviso))
-  .listen('.mensaje.nuevo', (mensaje) => anadirMensaje(mensaje));
+echo.private(`user.${user.id}`)
+  .notification((notification) => addUnread(notification))
+  .listen('.message.new', (message) => addMessage(message));
 ```
 
 ## 11. Chat (HU-14)
 
 Cada propuesta tiene una conversación entre sus dos partes, en cualquier estado. A cualquier otra persona le da `403`. Solo texto, sin imágenes.
 
-### `GET /propuestas/{id}/mensajes`
+### `GET /proposals/{id}/messages`
 
-Los 30 últimos, del más reciente al más antiguo. Para cargar los anteriores se envía `?antes_de=` con el `id` del más antiguo que se tenga. No usa páginas, porque se desplazarían al llegar mensajes nuevos.
+Los 30 últimos, del más reciente al más antiguo. Para cargar los anteriores se envía `?before=` con el `id` del más antiguo que se tenga. No usa páginas, porque se desplazarían al llegar mensajes nuevos.
 
 ```json
 {
   "data": [
     {
       "id": 88,
-      "propuesta_id": 42,
-      "autor_id": 9,
-      "texto": "¿Quedamos el sábado por la mañana?",
-      "retirado": false,
+      "proposal_id": 42,
+      "author_id": 9,
+      "body": "¿Quedamos el sábado por la mañana?",
+      "removed": false,
       "created_at": "2027-01-16T12:30:00.000000Z"
     }
   ],
-  "meta": { "hay_mas": false }
+  "meta": { "has_more": false }
 }
 ```
 
-Si un moderador retira un mensaje, `retirado` es `true` y `texto` es `null`.
+Si un moderador retira un mensaje, `removed` es `true` y `body` es `null`.
 
-### `POST /propuestas/{id}/mensajes`
+### `POST /proposals/{id}/messages`
 
 ```json
-{ "texto": "¿Quedamos el sábado por la mañana?" }
+{ "body": "¿Quedamos el sábado por la mañana?" }
 ```
 
 Máximo 1000 caracteres. **`201`**: el mensaje, dentro de `data`.
 
-### `POST /propuestas/{id}/mensajes/leer`
+### `POST /proposals/{id}/messages/read`
 
 Sin cuerpo. Marca como leídos los que he recibido. **`204`** sin contenido.
 
 ## 12. Reportes (HU-12)
 
-### `POST /reportes`
+### `POST /reports`
 
 ```json
 {
-  "reportado_tipo": "listing",
-  "reportado_id": 15,
-  "motivo": "fraude",
-  "detalle": "La foto está copiada de una tienda."
+  "reported_type": "listing",
+  "reported_id": 15,
+  "reason": "fraud",
+  "details": "La foto está copiada de una tienda."
 }
 ```
 
 | Campo | Reglas |
 |---|---|
-| `reportado_tipo` | `listing`, `usuario` o `mensaje` |
-| `reportado_id` | El `id` de lo que se reporta |
-| `motivo` | `spam`, `fraude`, `contenido_inapropiado`, `acoso`, `especie_prohibida` u `otro` |
-| `detalle` | Opcional, máximo 500 caracteres |
+| `reported_type` | `listing`, `user` o `message` |
+| `reported_id` | El `id` de lo que se reporta |
+| `reason` | `spam`, `fraud`, `inappropriate_content`, `harassment`, `prohibited_species` o `other` |
+| `details` | Opcional, máximo 500 caracteres |
 
 **`201`**:
 
 ```json
-{ "data": { "id": 5, "estado": "pendiente", "created_at": "2027-01-17T09:00:00.000000Z" } }
+{ "data": { "id": 5, "status": "pending", "created_at": "2027-01-17T09:00:00.000000Z" } }
 ```
 
 | Error | Cuándo |
 |---|---|
 | `403` | Es contenido mío, o un mensaje de una conversación ajena |
-| `409` + `reporte_duplicado` | Ya lo he reportado y sigue en revisión |
+| `409` + `duplicate_report` | Ya lo he reportado y sigue en revisión |
 
 ## 13. Moderación (HU-13)
 
 A quien no sea moderador, todas estas rutas le dan `403`.
 
-### `GET /moderacion/reportes`
+### `GET /moderation/reports`
 
 Lista paginada, del más antiguo al más reciente.
 
 | Parámetro | Valores |
 |---|---|
-| `estado` | `pendiente` (por defecto) o `resuelto` |
-| `tipo` | `listing`, `usuario` o `mensaje` |
-| `desde`, `hasta` | Fechas, por ejemplo `2027-01-01` |
+| `status` | `pending` (por defecto) o `resolved` |
+| `type` | `listing`, `user` o `message` |
+| `from`, `to` | Fechas, por ejemplo `2027-01-01` |
 
 ```json
 {
   "data": [
     {
       "id": 5,
-      "estado": "pendiente",
-      "reportado_tipo": "listing",
-      "reportado_id": 15,
-      "motivo": "fraude",
-      "detalle": "La foto está copiada de una tienda.",
-      "denunciante": { "id": 9, "nombre": "Pablo Ruiz", "foto_url": null },
-      "usuario_reportado": { "id": 7, "nombre": "Lucía Martínez", "foto_url": null, "estado": "activo" },
-      "resolucion": null,
+      "status": "pending",
+      "reported_type": "listing",
+      "reported_id": 15,
+      "reason": "fraud",
+      "details": "La foto está copiada de una tienda.",
+      "reporter": { "id": 9, "name": "Pablo Ruiz", "photo_url": null },
+      "reported_user": { "id": 7, "name": "Lucía Martínez", "photo_url": null, "status": "active" },
+      "resolution": null,
       "created_at": "2027-01-17T09:00:00.000000Z"
     }
   ],
-  "links": { "first": "http://localhost:8000/api/moderacion/reportes?page=1", "last": "http://localhost:8000/api/moderacion/reportes?page=1", "prev": null, "next": null },
+  "links": { "first": "http://localhost:8000/api/moderation/reports?page=1", "last": "http://localhost:8000/api/moderation/reports?page=1", "prev": null, "next": null },
   "meta": { "current_page": 1, "last_page": 1, "per_page": 12, "total": 1 }
 }
 ```
 
-`usuario_reportado` es siempre una persona: el propio usuario, o quien publicó el listing o escribió el mensaje. Su `estado` es `activo` o `suspendido`.
+`reported_user` es siempre una persona: el propio usuario, o quien publicó el listing o escribió el mensaje. Su `status` es `active` o `suspended`.
 
-### `GET /moderacion/reportes/{id}`
+### `GET /moderation/reports/{id}`
 
-El mismo objeto con dos campos más: `contenido` e `historial`, los reportes anteriores sobre esa persona.
+El mismo objeto con dos campos más: `content` y `history`, los reportes anteriores sobre esa persona.
 
 ```json
 {
   "data": {
     "id": 5,
-    "estado": "resuelto",
-    "reportado_tipo": "listing",
-    "reportado_id": 15,
-    "motivo": "fraude",
-    "detalle": "La foto está copiada de una tienda.",
-    "denunciante": { "id": 9, "nombre": "Pablo Ruiz", "foto_url": null },
-    "usuario_reportado": { "id": 7, "nombre": "Lucía Martínez", "foto_url": null, "estado": "activo" },
-    "contenido": {
-      "texto": "Esqueje enraizado en agua, con dos hojas.",
-      "foto_url": "http://localhost:8000/storage/listings/40.webp",
-      "disponible": false
+    "status": "resolved",
+    "reported_type": "listing",
+    "reported_id": 15,
+    "reason": "fraud",
+    "details": "La foto está copiada de una tienda.",
+    "reporter": { "id": 9, "name": "Pablo Ruiz", "photo_url": null },
+    "reported_user": { "id": 7, "name": "Lucía Martínez", "photo_url": null, "status": "active" },
+    "content": {
+      "text": "Esqueje enraizado en agua, con dos hojas.",
+      "photo_url": "http://localhost:8000/storage/listings/40.webp",
+      "available": false
     },
-    "historial": [
-      { "id": 2, "motivo": "spam", "accion": "avisar", "created_at": "2027-01-10T09:00:00.000000Z" }
+    "history": [
+      { "id": 2, "reason": "spam", "action": "warn", "created_at": "2027-01-10T09:00:00.000000Z" }
     ],
-    "resolucion": {
-      "accion": "retirar_contenido",
-      "nota": "La foto pertenece a una tienda en línea.",
-      "moderador": { "id": 1, "nombre": "Moderación", "foto_url": null },
-      "resuelto_at": "2027-01-17T11:00:00.000000Z"
+    "resolution": {
+      "action": "remove_content",
+      "note": "La foto pertenece a una tienda en línea.",
+      "moderator": { "id": 1, "name": "Moderación", "photo_url": null },
+      "resolved_at": "2027-01-17T11:00:00.000000Z"
     },
     "created_at": "2027-01-17T09:00:00.000000Z"
   }
 }
 ```
 
-`contenido` lleva la descripción y la foto del listing o del perfil, o el texto del mensaje. `disponible` es `false` si ya no está publicado. En `historial`, `accion` es `null` si aquel reporte sigue pendiente.
+`content` lleva la descripción y la foto del listing o del perfil, o el texto del mensaje. `available` es `false` si ya no está publicado. En `history`, `action` es `null` si aquel reporte sigue pendiente.
 
-### `POST /moderacion/reportes/{id}/resolver`
+### `POST /moderation/reports/{id}/resolve`
 
 ```json
-{ "accion": "retirar_contenido", "nota": "La foto pertenece a una tienda en línea." }
+{ "action": "remove_content", "note": "La foto pertenece a una tienda en línea." }
 ```
 
-| `accion` | Efecto |
+| `action` | Efecto |
 |---|---|
-| `retirar_contenido` | Retira el listing (y rechaza sus propuestas pendientes) u oculta el mensaje. No vale para reportes de usuario |
-| `avisar` | Envía un aviso al usuario reportado |
-| `suspender` | Suspende al usuario reportado y cierra sus sesiones |
-| `descartar` | El reporte no procede |
-| `sin_objeto` | Su autor ya había eliminado el contenido |
+| `remove_content` | Retira el listing (y rechaza sus propuestas pendientes) u oculta el mensaje. No vale para reportes de usuario |
+| `warn` | Envía un aviso al usuario reportado |
+| `suspend` | Suspende al usuario reportado y cierra sus sesiones |
+| `dismiss` | El reporte no procede |
+| `already_removed` | Su autor ya había eliminado el contenido |
 
-`nota` es obligatoria, de 1000 caracteres como máximo. **`200`**: el reporte con su `resolucion`. Se avisa a quien lo envió.
+`note` es obligatoria, de 1000 caracteres como máximo. **`200`**: el reporte con su `resolution`. Se avisa a quien lo envió.
 
-`409` + `reporte_ya_resuelto` si otro moderador se ha adelantado: la SPA avisa y recarga la lista.
+`409` + `report_already_resolved` si otro moderador se ha adelantado: la SPA avisa y recarga la lista.
 
-### `GET /moderacion/usuarios?estado=suspendido`
+### `GET /moderation/users?status=suspended`
 
-Lista paginada para encontrar a quién reactivar. `estado` es `suspendido` (por defecto) o `activo`, y `buscar` filtra por nombre.
+Lista paginada para encontrar a quién reactivar. `status` es `suspended` (por defecto) o `active`, y `search` filtra por nombre.
 
 ```json
 {
   "data": [
-    { "id": 7, "nombre": "Lucía Martínez", "foto_url": null, "estado": "suspendido", "suspendido_at": "2027-01-17T11:00:00.000000Z" }
+    { "id": 7, "name": "Lucía Martínez", "photo_url": null, "status": "suspended", "suspended_at": "2027-01-17T11:00:00.000000Z" }
   ],
-  "links": { "first": "http://localhost:8000/api/moderacion/usuarios?page=1", "last": "http://localhost:8000/api/moderacion/usuarios?page=1", "prev": null, "next": null },
+  "links": { "first": "http://localhost:8000/api/moderation/users?page=1", "last": "http://localhost:8000/api/moderation/users?page=1", "prev": null, "next": null },
   "meta": { "current_page": 1, "last_page": 1, "per_page": 12, "total": 1 }
 }
 ```
 
-### `POST /moderacion/usuarios/{id}/reactivar`
+### `POST /moderation/users/{id}/reactivate`
 
-Sin cuerpo. **`200`**: el usuario con `estado` a `activo`, dentro de `data`. `409` + `usuario_no_suspendido` si no estaba suspendido.
+Sin cuerpo. **`200`**: el usuario con `status` a `active`, dentro de `data`. `409` + `user_not_suspended` si no estaba suspendido.
 
 ## 14. Decisiones del contrato
 
 El backlog no concreta estos puntos. Así quedan en el contrato, y se pueden cambiar si el equipo prefiere otra cosa:
 
-1. **El registro pide `nombre`.** HU-01 no lo menciona, pero los listings y perfiles lo muestran.
-2. **`formato` separado de `tipo_planta`.** HU-03 habla de «planta, esqueje o semilla» y también de «tipo de planta». Son dos datos: qué se entrega y de qué clase es.
-3. **`especie` es texto libre.** T13 solo carga el catálogo de invasoras, no uno con todas las especies.
-4. **Solo se ofrece a cambio un listing de tipo `ofrezco`.** Uno de `busco` es algo que no se tiene.
+1. **El registro pide `name`.** HU-01 no lo menciona, pero los listings y perfiles lo muestran.
+2. **`format` separado de `plant_type`.** HU-03 habla de «planta, esqueje o semilla» y también de «tipo de planta». Son dos datos: qué se entrega y de qué clase es.
+3. **`species` es texto libre.** T13 solo carga el catálogo de invasoras, no uno con todas las especies.
+4. **Solo se ofrece a cambio un listing de tipo `offer`.** Uno de `wanted` es algo que no se tiene.
 5. **El listing ofrecido a cambio también se reserva** al aceptar. Si no, podría comprometerse dos veces.
 6. **Tampoco se puede ofrecer una especie invasora desde «Mi jardín»**, para que no se esquive el bloqueo de HU-03.
 7. **Los listings de un usuario suspendido no aparecen** en `GET /listings`, y su detalle da `404`.
 8. **No se puede editar un listing**, solo retirarlo: HU-03 no lo pide.
 9. **Tras un rechazo se puede volver a proponer.** HU-06 solo impide tener dos pendientes a la vez.
-10. **Cualquiera de las dos partes puede cancelar** un intercambio aceptado (añadido a HU-08). Sin esto, si alguien no se presenta, el listing se quedaría `reservado` para siempre.
+10. **Cualquiera de las dos partes puede cancelar** un intercambio aceptado (añadido a HU-08). Sin esto, si alguien no se presenta, el listing se quedaría `reserved` para siempre.
 
 ## 15. Correspondencia con la base de datos
 
-Las tablas y columnas están en inglés, como se describe en el [modelo E-R](modelo_er_raizsocial.md). **Este contrato no cambia:** las rutas, los campos y los valores siguen en español, así que la SPA no tiene que adaptar nada.
+La API y la base de datos usan los mismos nombres y valores, los del [modelo E-R](modelo_er_raizsocial.md). Solo cambian estos, porque la API no devuelve la columna tal cual:
 
 | En la API | En la base de datos |
 |---|---|
-| Usuario: `nombre`, `fecha_nacimiento`, `municipio_id`, `rol` | `users`: `name`, `birth_date`, `municipality_id`, `role` |
-| Municipio: `nombre`, `provincia` | `municipalities`: `name`, `province` |
-| Tipo de planta: `nombre` | `plant_types`: `name` |
-| Listing: `tipo`, `formato`, `especie`, `tipo_planta_id`, `descripcion`, `estado` | `listings`: `type`, `format`, `species`, `plant_type_id`, `description`, `status` |
-| Foto de un listing: `foto_url` | `listing_photos`: `path` |
-| Propuesta: `planta_ofrecida_id`, `listing_ofrecido_id`, `mensaje`, `estado` | `proposals`: `offered_plant_id`, `offered_listing_id`, `message`, `status` |
-| Notificación: `tipo`, `texto`, `propuesta_id`, `leida_at` | `notifications`: `type`, `text` y `proposal_id` (dentro de `data`), `read_at` |
+| `photo_url`, la dirección completa de una foto | `listing_photos.path`, `plants.photo` y `users.photo`: la ruta del fichero |
+| `privacy_accepted`, al registrarse | `users.privacy_accepted_at`: cuándo la aceptó |
+| `confirmations.owner` y `confirmations.proposer` | `proposals.owner_confirmed_at` y `proposals.proposer_confirmed_at` |
+| `removed`, en un mensaje | `messages.removed_at` |
+| `text` y `proposal_id`, en una notificación | Dentro del JSON de `notifications.data` |
+| `resolution.note`, en un reporte | `reports.resolution_note` |
+| `status` de un usuario: `active` o `suspended` | `users.suspended_at`: con fecha, está suspendido |
 
-Los nombres se convierten en dos sitios:
-
-- **Al recibir datos,** en el controlador: `'species' => $request->validated('especie')`. No se pueden pasar los datos validados directamente al modelo, porque sus nombres no coinciden con las columnas.
-- **Al responder,** en los Resources: `'especie' => $this->species`.
-
-**Por qué se hace así:**
-
-- La base de datos sigue las convenciones de Laravel, que deduce las tablas y las claves foráneas a partir de nombres en inglés.
-- El contrato se mantiene en español para no obligar a cambiar el frontend ni la documentación ya acordada.
-- Los valores guardados (`ofrezco`, `pendiente`, `moderador`) también siguen en español, porque la API los devuelve tal cual.
+Los valores (`offer`, `pending`, `moderator`…) se guardan igual que se devuelven.

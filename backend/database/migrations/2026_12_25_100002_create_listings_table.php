@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('format', 20);
             $table->string('species', 120);
             $table->text('description');
-            $table->string('status', 20)->default('activo');
+            $table->string('status', 20)->default('active');
             $table->timestamps();
 
             // Explorar: los activos, del más reciente al más antiguo

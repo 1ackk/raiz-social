@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Enums\EstadoListing;
-use App\Enums\EstadoPropuesta;
+use App\Enums\ListingStatus;
+use App\Enums\ProposalStatus;
 use App\Models\Listing;
 use App\Models\Plant;
 use App\Models\Proposal;
@@ -34,8 +34,8 @@ class ProposalFactory extends Factory
     public function completed(): static
     {
         return $this->state(fn (array $attributes) => [
-            'listing_id' => Listing::factory()->state(['status' => EstadoListing::Completado]),
-            'status' => EstadoPropuesta::Completada,
+            'listing_id' => Listing::factory()->state(['status' => ListingStatus::Completed]),
+            'status' => ProposalStatus::Completed,
             'accepted_at' => now()->subDays(3),
             'owner_confirmed_at' => now()->subDay(),
             'proposer_confirmed_at' => now(),

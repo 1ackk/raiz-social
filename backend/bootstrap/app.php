@@ -1,6 +1,6 @@
 <?php
 
-use App\Support\MensajesDeError;
+use App\Support\ErrorMessages;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,5 +23,5 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(fn () => true);
 
         // El contrato pide todos los mensajes en español
-        $exceptions->respond(fn (Response $respuesta) => MensajesDeError::traducir($respuesta));
+        $exceptions->respond(fn (Response $response) => ErrorMessages::translate($response));
     })->create();

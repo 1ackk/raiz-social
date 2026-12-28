@@ -4,7 +4,7 @@ FROM php:${PHP_VERSION}-fpm
 ARG HOST_UID=1000
 ARG HOST_GID=1000
 
-# gd necesita WebP y JPEG para las fotos (App\Support\Foto), y exif para enderezarlas.
+# gd necesita WebP y JPEG para las fotos (App\Support\Photo), y exif para enderezarlas.
 # pdo_sqlite, que usan los tests, ya viene en la imagen oficial
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git unzip \

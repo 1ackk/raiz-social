@@ -11,9 +11,9 @@ class ProposalPolicy
     /**
      * Solo la ven las dos partes: quien propone y el dueño del listing.
      */
-    public function ver(User $usuario, Proposal $propuesta): Response
+    public function view(User $user, Proposal $proposal): Response
     {
-        return in_array($usuario->id, [$propuesta->proposer_id, $propuesta->listing->user_id], true)
+        return in_array($user->id, [$proposal->proposer_id, $proposal->listing->user_id], true)
             ? Response::allow()
             : Response::deny('Esta propuesta no es tuya.');
     }

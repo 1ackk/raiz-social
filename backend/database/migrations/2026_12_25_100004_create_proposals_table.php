@@ -20,7 +20,7 @@ return new class extends Migration
             $table->foreignId('offered_listing_id')->nullable()->constrained('listings')->restrictOnDelete();
             $table->string('message', 500)->nullable();
             // Sin UNIQUE de listing y proponente: tras un rechazo se puede volver a proponer
-            $table->string('status', 20)->default('pendiente');
+            $table->string('status', 20)->default('pending');
             // Fechas de cada paso: sin valor mientras no ocurre
             $table->timestamp('accepted_at')->nullable();
             // Doble confirmación: el dueño del listing y quien propuso

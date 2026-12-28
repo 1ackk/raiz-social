@@ -20,7 +20,7 @@ class PlantFactory extends Factory
             'user_id' => User::factory(),
             'name' => 'La del salón',
             'species' => 'Epipremnum aureum',
-            'photo' => 'plantas/prueba.webp',
+            'photo' => 'plants/example.webp',
         ];
     }
 }

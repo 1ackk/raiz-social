@@ -41,7 +41,7 @@ Los `screens` nunca piden datos: los **reciben por props** y **avisan con funcio
 | `services/plants.js`       | Consigue los datos: primero de prueba, luego con `api` |
 | `pages/PlantsPage.jsx`     | Pide los datos al servicio y se los pasa a la pantalla |
 
-La API usa nombres en español (`fecha_nacimiento`). Se traducen al inglés en el servicio, y el resto del código no se entera.
+La API usa los mismos nombres en inglés (`birth_date`), así que no hay que traducirlos. Los valores fijos, como `offer` o `pending`, se muestran en español: su texto lo pone la pantalla.
 
 ## Conectar con el backend
 

@@ -20,11 +20,11 @@ class ReportFactory extends Factory
     {
         return [
             'reporter_id' => User::factory(),
-            'reported_type' => 'usuario',
+            'reported_type' => 'user',
             'reported_user_id' => User::factory(),
             // Se reporta a un usuario, así que es el mismo id
             'reported_id' => fn (array $data) => $data['reported_user_id'],
-            'reason' => fake()->randomElement(['spam', 'fraude', 'acoso', 'otro']),
+            'reason' => fake()->randomElement(['spam', 'fraud', 'harassment', 'other']),
             'details' => 'Pide dinero a cambio de los esquejes.',
         ];
     }

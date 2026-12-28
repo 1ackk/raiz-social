@@ -27,7 +27,7 @@ class NotificationFactory extends Factory
         return [
             'id' => Str::uuid()->toString(),
             // Los tipos están en docs/api.md, apartado 10
-            'type' => 'propuesta_recibida',
+            'type' => 'proposal_received',
             'notifiable_type' => User::class,
             'notifiable_id' => User::factory(),
             'data' => [

@@ -18,7 +18,7 @@ class ListingPhotoFactory extends Factory
     {
         return [
             'listing_id' => Listing::factory(),
-            'path' => 'listings/prueba.webp',
+            'path' => 'listings/example.webp',
         ];
     }
 }

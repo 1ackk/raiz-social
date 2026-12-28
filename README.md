@@ -177,7 +177,7 @@ En cada PR y en cada cambio de `develop` y `main`, GitHub ejecuta lo mismo contr
 
 Del frontend comprueba que compila (`npm run build`) y que sus dependencias no tienen vulnerabilidades graves (`npm audit`). Cuando `frontend/package.json` tenga los scripts `lint` y `test`, los ejecutará también, sin tocar nada más.
 
-Cada PR solo comprueba la parte que toca, `backend/` o `frontend/`; si cambia `.github/workflows/`, las dos. Al añadir una ruta pública hay que apuntarla en `tests/Feature/SeguridadTest.php`: si no, el test falla.
+Cada PR solo comprueba la parte que toca, `backend/` o `frontend/`; si cambia `.github/workflows/`, las dos. Al añadir una ruta pública hay que apuntarla en `tests/Feature/SecurityTest.php`: si no, el test falla.
 
 ## 📁 Estructura del repositorio
 

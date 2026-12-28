@@ -26,7 +26,7 @@ class NotificationSeeder extends Seeder
         $owner = $proposal->listing->user;
 
         NotificationFactory::new()->read()->create([
-            'type' => 'aviso_moderacion',
+            'type' => 'moderation_notice',
             'notifiable_id' => $owner->id,
             'data' => ['text' => 'Revisa la descripción de tu listing.', 'proposal_id' => null],
         ]);

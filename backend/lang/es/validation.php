@@ -1,7 +1,8 @@
 <?php
 
 // Mensajes de validación en español. Las reglas que no estén aquí salen en
-// inglés: hay que añadirlas al usarlas por primera vez.
+// inglés: hay que añadirlas al usarlas por primera vez. Lo mismo con los
+// campos: los que no estén en «attributes» salen con su nombre en inglés.
 return [
     'accepted' => 'Tienes que aceptar :attribute.',
     'after' => 'El campo :attribute debe ser una fecha posterior a :date.',
@@ -47,17 +48,24 @@ return [
     'uploaded' => 'No se ha podido subir :attribute.',
 
     'attributes' => [
-        'acepta_privacidad' => 'la política de privacidad',
-        'buscar' => 'búsqueda',
-        'descripcion' => 'descripción',
+        'birth_date' => 'fecha de nacimiento',
+        'box' => 'bandeja',
+        'description' => 'descripción',
         'email' => 'correo electrónico',
-        'fecha_nacimiento' => 'fecha de nacimiento',
-        'fotos.*' => 'foto',
-        'listing_ofrecido_id' => 'listing que ofreces',
-        'municipio_id' => 'municipio',
-        'nombre' => 'nombre',
+        'format' => 'formato',
+        'message' => 'mensaje',
+        'municipality_id' => 'municipio',
+        'name' => 'nombre',
+        'offered_listing_id' => 'listing que ofreces',
+        'offered_plant_id' => 'planta que ofreces',
         'password' => 'contraseña',
-        'planta_ofrecida_id' => 'planta que ofreces',
-        'tipo_planta_id' => 'tipo de planta',
+        'photos' => 'fotos',
+        'photos.*' => 'foto',
+        'plant_type_id' => 'tipo de planta',
+        'privacy_accepted' => 'la política de privacidad',
+        'search' => 'búsqueda',
+        'species' => 'especie',
+        'status' => 'estado',
+        'type' => 'tipo',
     ],
 ];

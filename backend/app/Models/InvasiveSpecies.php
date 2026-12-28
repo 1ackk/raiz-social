@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Support\Texto;
+use App\Support\Text;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -75,6 +75,6 @@ class InvasiveSpecies extends Model
      */
     private static function withBorders(string $text): string
     {
-        return ' '.Texto::normalizar($text).' ';
+        return ' '.Text::normalize($text).' ';
     }
 }
