@@ -101,8 +101,8 @@ docker compose up -d --build
 # 4. Instalar la API: dependencias, backend/.env, clave y migraciones
 docker compose exec -u www-data backend composer setup
 
-# 5. Cargar los datos de referencia: municipios (de momento, solo los de la Región
-#    de Murcia), tipos de planta y especies invasoras
+# 5. Cargar los datos de referencia: municipios, tipos de planta y especies
+#    invasoras
 docker compose exec -u www-data backend php artisan db:seed
 ```
 
@@ -155,7 +155,7 @@ composer dev
 
 - Si tu `backend/.env` usaba SQLite, bórralo antes de `composer setup`: le faltan las variables de la SPA.
 - Sin Docker, ejecuta una vez `php artisan storage:link` para que se vean las fotos.
-- Las tablas de la base de datos son provisionales hasta T11 y T13. Cuando cambien, se rehace la base de datos con `php artisan migrate:fresh --seed`, que **borra todos los datos locales**.
+- Cuando cambian las tablas, se rehace la base de datos con `php artisan migrate:fresh --seed`, que **borra todos los datos locales**.
 
 ## 🧪 Tests
 

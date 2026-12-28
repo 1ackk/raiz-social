@@ -36,9 +36,14 @@ test('exige al menos dos letras o números', function (string $query) {
         ->assertJsonValidationErrors('search');
 })->with(['', '?search=m', '?search=%25%25', '?search[]=murcia']);
 
-test('el seeder provisional carga la Región de Murcia y se puede repetir', function () {
+test('el seeder carga todos los municipios y se puede repetir', function () {
     $this->seed(MunicipalitySeeder::class);
     $this->seed(MunicipalitySeeder::class);
 
-    expect(Municipality::count())->toBe(45);
+    expect(Municipality::count())->toBe(8132);
+
+    $this->getJson('/api/municipalities?search=la union')
+        ->assertOk()
+        ->assertJsonPath('data.0.name', 'La Unión')
+        ->assertJsonPath('data.0.province', 'Murcia');
 });
