@@ -867,6 +867,7 @@ El backlog no concreta estos puntos. Así quedan en el contrato, y se pueden cam
 8. **No se puede editar un listing**, solo retirarlo: HU-03 no lo pide.
 9. **Tras un rechazo se puede volver a proponer.** HU-06 solo impide tener dos pendientes a la vez.
 10. **Cualquiera de las dos partes puede cancelar** un intercambio aceptado (añadido a HU-08). Sin esto, si alguien no se presenta, el listing se quedaría `reserved` para siempre.
+11. **Solo se bloquean las especies invasoras prohibidas en la Península,** sea cual sea el municipio del usuario. Las que solo se prohíben en Canarias o Baleares se pueden publicar. El modelo E-R explica cómo bloquearlas por región más adelante.
 
 ## 15. Correspondencia con la base de datos
 
