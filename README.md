@@ -234,6 +234,8 @@ Después se abre un pull request hacia `develop` y lo revisa otra persona del eq
 
 Proyecto académico desarrollado como TFG. Licencia por definir.
 
+Las fotos de demostración y los datos de municipios son de terceros y conservan su propia licencia: ver [ATRIBUCIONES.md](backend/database/data/ATRIBUCIONES.md).
+
 ---
 
 <div align="center">
