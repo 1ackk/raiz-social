@@ -298,6 +298,7 @@ El trabajo no se computa como coste por ser un proyecto académico. Como referen
 - [Orden TED/1096/2026](https://www.boe.es/boe/dias/2026/10/19/pdfs/BOE-A-2026-21770.pdf), última modificación del catálogo de especies exóticas invasoras incluida en la aplicación, BOE.
 - [Catálogo Español de Especies Exóticas Invasoras](https://www.miteco.gob.es/es/biodiversidad/temas/conservacion-de-especies/especies-exoticas-invasoras/ce-eei-catalogo.aspx), tabla del 12/11/2026, Ministerio para la Transición Ecológica y el Reto Demográfico.
 - [Relación de municipios y sus códigos por provincias](https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736177031&menu=ultiDatos&idp=1254734710990), a 1 de enero de 2026. Elaboración propia con datos extraídos del sitio web del INE: www.ine.es.
+- [Wikimedia Commons](https://commons.wikimedia.org), fotos de plantas de los datos de demostración, con licencias CC BY, CC BY-SA, CC0 y dominio público. Autor, enlace y licencia de cada una, en [ATRIBUCIONES.md](../../backend/database/data/ATRIBUCIONES.md).
 - [Ley Orgánica 3/2018, de Protección de Datos Personales](https://www.boe.es/boe/dias/2018/12/06/pdfs/BOE-A-2018-16673.pdf), BOE.
 - [Edad para consentir el tratamiento de datos](https://www.aepd.es/preguntas-frecuentes/10-menores-y-educacion/FAQ-1001-cual-es-la-edad-para-que-los-menores-puedan-prestar-consentimiento-para-tratar-sus-datos-personales), Agencia Española de Protección de Datos.
 - [PlantSwap.io](https://www.plantswap.io), alternativa existente.

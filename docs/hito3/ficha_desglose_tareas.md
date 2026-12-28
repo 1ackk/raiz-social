@@ -64,7 +64,7 @@ Ninguna tarea supera las 8–10 horas (la mayor es de 7 h). Las tareas del camin
 | T43 | UI del perfil propio y público, con reputación y etiqueta «Nuevo en RaízSocial» | HU-11 | 4 | Zaida | T12 | Tailwind; contrato de API |
 | T44 | Tests con Pest: propuestas, respuesta, completar y valoraciones (HU-06 a HU-09) | Transversal | 5 | Ian | T35 | Pest; BD de pruebas |
 | T45 | Tests con Pest: perfil, reportes, moderación, notificaciones y chat (Should) **(CC)** | Transversal | 4 | Javier | T29, T32, T40 | Pest; BD de pruebas |
-| T46 | Páginas legales y banner de cookies (aviso legal, política de privacidad, cookies) según LSSI-CE y RGPD | Transversal (DoD) | 4 | Zaida | T05 | Textos legales redactados por el equipo; plantilla de la AEPD |
+| T46 | Páginas legales y banner de cookies (aviso legal, política de privacidad, cookies) según LSSI-CE y RGPD, y página de créditos de las fotos y los datos (ver el detalle bajo la tabla) | Transversal (DoD) | 4 | Zaida | T05 | Textos legales redactados por el equipo; plantilla de la AEPD; `backend/database/data/ATRIBUCIONES.md` |
 | T47 | Manual de instalación y despliegue, y actualización del README | Transversal | 2 | Javier | T41 | README.md; prueba en un equipo limpio |
 | T48 | Tests con Pest: registro, sesión, jardín y listings (HU-01 a HU-05) | Transversal | 4 | Ian | T22 | Pest; BD de pruebas |
 | T49 | Revisión de calidad de la DoD: responsive (375/768/1280 px), accesibilidad (Lighthouse ≥ 90 y WAVE) y navegadores (Chrome, Firefox, Edge) | Transversal (DoD) | 3 | Zaida | T24, T28, T31, T37, T43, T46 | Lighthouse; extensión WAVE; 3 navegadores |
@@ -81,6 +81,13 @@ Ninguna tarea supera las 8–10 horas (la mayor es de 7 h). Las tareas del camin
 | | **Total** | | **229** | | | |
 
 *Resp.: persona responsable. Pred.: tareas predecesoras (las que deben terminar antes).*
+
+**Detalle de la T46: página de créditos.** Los datos de demostración (T14) usan fotos de Wikimedia Commons cuyas licencias CC BY y CC BY-SA obligan a citar al autor donde se muestran, así que no basta con citarlo en el repositorio. Todos los autores, enlaces y licencias están en [ATRIBUCIONES.md](../../backend/database/data/ATRIBUCIONES.md). La página tiene que:
+
+- Ser pública, sin iniciar sesión, y estar enlazada junto a las demás páginas legales.
+- Mostrar de cada foto el título con enlace al original, el autor (escrito igual que en `ATRIBUCIONES.md`) y la licencia con su enlace.
+- Indicar los cambios hechos en las fotos y citar al INE por los datos de municipios, como en `ATRIBUCIONES.md`.
+- Estar lista antes de enseñar la aplicación con esas fotos: despliegue de la demostración (T56) y vídeo de la defensa (T59).
 
 **Historias del Product Backlog (04/11/2026):**
 - **Must:** HU-01 Registrarse · HU-02 Iniciar y cerrar sesión · HU-03 Publicar y gestionar listings · HU-04 Explorar y filtrar listings · HU-05 Gestionar «Mi jardín» · HU-06 Proponer un intercambio · HU-07 Responder a una propuesta · HU-08 Completar un intercambio · HU-09 Valorar y actualizar la reputación.

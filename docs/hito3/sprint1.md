@@ -98,7 +98,7 @@ Tablero Kanban (https://github.com/users/1ackk/projects/5) con las columnas **Po
 | Acceso de la docente al repositorio `1ackk/raiz-social` y al tablero de GitHub Projects | Seguimiento del sprint y entrega de la práctica | Ian (propietario del repositorio), con la cuenta de GitHub de la docente | Solicitado: invitación enviada, pendiente de que la acepte |
 | Permiso de escritura de Zaida y Javier en el repositorio y en el tablero | Todas las tareas del sprint | Ian (propietario del repositorio) | Conseguido |
 | Uso de datos públicos del BOE (RD 630/2013) y del listado oficial de municipios | T13 | No necesita autorización (datos públicos); se cita la fuente en la memoria | Conseguido (no requiere permiso) |
-| Fotos de plantas con licencia libre para los datos de demostración | T14 | No necesita autorización | No aplica: los datos de demostración usan imágenes de relleno (placeholder). Si más adelante se usan fotos de Wikimedia Commons, se cita su licencia |
+| Fotos de plantas con licencia libre para los datos de demostración | T14 | No necesita autorización | Conseguido (no requiere permiso): se usan fotos de Wikimedia Commons, con su autor y licencia en `backend/database/data/ATRIBUCIONES.md` |
 | Instalar Docker Desktop si se trabaja en los ordenadores del centro | T11, T13, T14, T15, T18 | Departamento de informática del centro | No aplica: el equipo trabaja con portátiles propios |
 
 Ninguna tarea del sprint queda bloqueada por un permiso si el repositorio ya está compartido. Si alguna lo queda, se mueve a la columna «Bloqueada» del tablero.
