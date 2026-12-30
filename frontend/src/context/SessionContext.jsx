@@ -1,10 +1,22 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { getCurrentUser } from '../services/session';
 
 const SessionContext = createContext(null);
 
-/** Recuerda quién ha entrado, para que lo pueda leer cualquier página. */
-export function SessionProvider({ children }) {
+export function SessionProvider({children}){
     const [user, setUser] = useState(null);
+    const [checking, setChecking] = useState(true); 
+
+    useEffect(() => {
+        getCurrentUser()
+            .then((user) => setUser(user))
+            .catch(() => setUser(null))
+            .finally(() => setChecking(false))
+        }, []);
+
+    if(checking){
+        return <p className="p-6">Cargando...</p>
+    }
 
     return (
         <SessionContext value={{ user, setUser }}>{children}</SessionContext>

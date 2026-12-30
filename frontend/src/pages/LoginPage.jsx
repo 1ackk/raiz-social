@@ -8,6 +8,8 @@ import { login } from '../services/session.js';
 const ERROR_TEXTS = {
     invalid_credentials: 'El correo o la contraseña no son correctos.',
     account_suspended: 'Tu cuenta está suspendida, así que no puedes entrar.',
+    too_many_attempts: 'Demasiados intentos. Espera un minuto y vuelve a probar.',
+    invalid_email: 'Escribe un correo válido, como nombre@ejemplo.com.',
 };
 const UNKNOWN_ERROR =
     'No hemos podido conectar. Inténtalo de nuevo en unos minutos.';
