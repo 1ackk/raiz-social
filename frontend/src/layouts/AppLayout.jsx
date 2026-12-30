@@ -1,4 +1,7 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useSession } from '../context/SessionContext.jsx';
+import { logout } from '../services/session.js';
+import Button from '../components/Button.jsx';
 import Icon from '../components/Icon.jsx';
 
 const MENU = [
@@ -18,6 +21,15 @@ const HEADER_BUTTON =
  * ensancha por encima del contenido al pasar el ratón.
  */
 export default function AppLayout() {
+    const { user, setUser } = useSession();
+    const navigate = useNavigate();
+
+    async function handleLogout(){
+        await logout();
+        setUser(null);
+        navigate('/login');
+    }
+
     return (
         <div className="min-h-dvh bg-sage">
             <header className="sticky top-0 z-20 flex h-16 items-center bg-sage px-2 text-root md:px-4">
@@ -82,6 +94,13 @@ export default function AppLayout() {
             </nav>
 
             <main className="min-h-[calc(100dvh-4rem)] bg-mist px-4 pt-6 pb-24 md:ml-20 md:rounded-tl-3xl md:p-8">
+                {user && (
+                    <div className="mb-4 flex justify-end">
+                        <Button variant="secondary" onClick={handleLogout}>
+                            Cerrar sesión
+                        </Button>
+                    </div>
+                )}
                 <Outlet />
             </main>
         </div>

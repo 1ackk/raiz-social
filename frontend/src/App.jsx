@@ -1,4 +1,5 @@
 import { Outlet, Route, Routes } from 'react-router-dom';
+import PrivateRoute from './components/PrivateRoute.jsx';
 import AppLayout from './layouts/AppLayout.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
@@ -28,38 +29,43 @@ export default function App() {
             </Route>
 
             {/* El resto: con cabecera y menú */}
-            <Route element={<AppLayout />}>
-                <Route index element={<HomePage />} />
-                <Route
-                    path="/community"
-                    element={<PendingPage title="Comunidad" />}
-                />
-                <Route
-                    path="/exchanges"
-                    element={<PendingPage title="Intercambios" />}
-                />
-                <Route
-                    path="/search"
-                    element={<PendingPage title="Buscar" />}
-                />
-                <Route
-                    path="/profile"
-                    element={<PendingPage title="Perfil" />}
-                />
-                <Route
-                    path="/publish"
-                    element={<PendingPage title="Publicar" />}
-                />
-                <Route
-                    path="/notifications"
-                    element={<PendingPage title="Notificaciones" />}
-                />
-                <Route
-                    path="/messages"
-                    element={<PendingPage title="Mensajes" />}
-                />
-                <Route path="*" element={<NotFoundPage />} />
-            </Route>
+            
+                <Route element={<AppLayout />}>
+                    <Route index element={<HomePage />} />
+                    <Route
+                        path="/community"
+                        element={<PendingPage title="Comunidad" />}
+                    />
+                    <Route
+                        path="/search"
+                        element={<PendingPage title="Buscar" />}
+                    />
+                
+                <Route element={<PrivateRoute />}>
+                    <Route
+                        path="/exchanges"
+                        element={<PendingPage title="Intercambios" />}
+                    />
+                    <Route
+                        path="/profile"
+                        element={<PendingPage title="Perfil" />}
+                    />
+                    <Route
+                        path="/publish"
+                        element={<PendingPage title="Publicar" />}
+                    />
+                    <Route
+                        path="/notifications"
+                        element={<PendingPage title="Notificaciones" />}
+                    />
+                    <Route
+                        path="/messages"
+                        element={<PendingPage title="Mensajes" />}
+                    />
+                </Route>
+                    <Route path="*" element={<NotFoundPage />} />
+                </Route>
+            
         </Routes>
     );
 }

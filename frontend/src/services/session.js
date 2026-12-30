@@ -33,3 +33,13 @@ export async function login({ email, password }) {
         throw loginError(error.response?.data?.code);
     }
 }
+
+export async function logout(){
+    await api.post("/logout");
+}
+
+export async function getCurrentUser(){
+    const response = await api.get('/user');
+
+    return response.data.data;
+}
