@@ -6,13 +6,14 @@ use App\Models\PlantType;
 use Illuminate\Database\Seeder;
 
 /**
- * PROVISIONAL: los valores definitivos los fija T13.
+ * Tipos de planta, del más específico al más general. Si una planta encaja en
+ * varios, vale el primero. El orden importa: es el que devuelve la API.
  */
 class PlantTypeSeeder extends Seeder
 {
     private const array TYPES = [
-        'Interior', 'Cactus y suculentas', 'Exterior y jardín', 'Aromáticas',
-        'Huerto', 'Árboles y arbustos', 'Acuáticas',
+        'Acuáticas', 'Cactus y suculentas', 'Aromáticas', 'Huerto y frutales',
+        'Árboles y arbustos', 'Plantas de flor', 'Plantas de hoja', 'Otras',
     ];
 
     public function run(): void

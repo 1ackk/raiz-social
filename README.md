@@ -101,8 +101,8 @@ docker compose up -d --build
 # 4. Instalar la API: dependencias, backend/.env, clave y migraciones
 docker compose exec -u www-data backend composer setup
 
-# 5. Cargar los datos de referencia: municipios (de momento, solo los de la Región
-#    de Murcia), tipos de planta y especies invasoras
+# 5. Cargar los datos de referencia: municipios, tipos de planta y especies
+#    invasoras
 docker compose exec -u www-data backend php artisan db:seed
 ```
 
@@ -124,6 +124,27 @@ docker compose down -v                                     # parar y BORRAR la b
 ```
 
 > Si el puerto 8000 está ocupado, para antes `composer dev`. Si ya usabas el contenedor `raizsocial-mysql`, ya no hace falta: sus datos no pasan a la base de datos nueva.
+
+#### Datos de demostración (opcional)
+
+Seis usuarios con sus plantas y 16 listings con fotos, para probar la aplicación. Se puede repetir sin duplicar nada:
+
+```bash
+docker compose exec -u www-data backend php artisan db:seed --class=DemoSeeder
+```
+
+| Correo | Municipio | Rol |
+|---|---|---|
+| `lucia@example.com` | Murcia | Usuaria |
+| `pablo@example.com` | Molina de Segura | Usuario |
+| `carmen@example.com` | Cartagena | Usuaria |
+| `diego@example.com` | Madrid | Usuario |
+| `marta@example.com` | València | Usuaria |
+| `andrea@example.com` | Sevilla | Moderadora |
+
+La contraseña de todas las cuentas es `password`.
+
+> **Solo para desarrollo.** La contraseña es pública y una de las cuentas es moderadora: hay que cambiarlas antes de publicar la demo en internet.
 
 ### Sin Docker para PHP
 
@@ -155,7 +176,7 @@ composer dev
 
 - Si tu `backend/.env` usaba SQLite, bórralo antes de `composer setup`: le faltan las variables de la SPA.
 - Sin Docker, ejecuta una vez `php artisan storage:link` para que se vean las fotos.
-- Las tablas de la base de datos son provisionales hasta T11 y T13. Cuando cambien, se rehace la base de datos con `php artisan migrate:fresh --seed`, que **borra todos los datos locales**.
+- Cuando cambian las tablas, se rehace la base de datos con `php artisan migrate:fresh --seed`, que **borra todos los datos locales**.
 
 ## 🧪 Tests
 
@@ -233,6 +254,8 @@ Después se abre un pull request hacia `develop` y lo revisa otra persona del eq
 ## 📄 Licencia
 
 Proyecto académico desarrollado como TFG. Licencia por definir.
+
+Las fotos de demostración y los datos de municipios son de terceros y conservan su propia licencia: ver [ATRIBUCIONES.md](backend/database/data/ATRIBUCIONES.md).
 
 ---
 

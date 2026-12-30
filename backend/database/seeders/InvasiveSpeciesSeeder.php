@@ -6,12 +6,13 @@ use App\Models\InvasiveSpecies;
 use Illuminate\Database\Seeder;
 
 /**
- * PROVISIONAL: la flora del catálogo (RD 630/2013) que se aplica en la Península,
- * según la lista del Ministerio (MITECO). Un nombre sin especie es el género entero.
+ * Las 48 plantas del Catálogo español de especies exóticas invasoras (RD 630/2013)
+ * prohibidas en la Península, según la tabla del Ministerio (MITECO) del 12/11/2026.
+ * Un nombre sin especie es el género entero.
  *
- * Faltan las especies que solo se prohíben en Canarias o Baleares, porque algunas
- * son autóctonas aquí (el madroño, el tojo) y hay que mirar el municipio. T13 la
- * revisa con el BOE y la completa.
+ * Las 26 que solo se prohíben en Canarias o Baleares no se cargan, porque algunas
+ * son autóctonas aquí (el madroño, el tojo). Cómo añadirlas por región está en
+ * docs/modelo_er_raizsocial.md, apartado 9.
  */
 class InvasiveSpeciesSeeder extends Seeder
 {
@@ -36,12 +37,12 @@ class InvasiveSpeciesSeeder extends Seeder
         'Cortaderia' => ['common' => ['Hierba de la pampa', 'carrizo de la pampa']],
         'Crassula helmsii' => ['common' => []],
         'Cylindropuntia' => ['common' => [], 'synonyms' => ['Austrocylindropuntia']],
-        'Egeria densa' => ['common' => ['Elodea densa']],
+        'Egeria densa' => ['common' => ['Broza del Brasil', 'Egeria'], 'synonyms' => ['Elodea densa']],
         'Elodea canadensis' => ['common' => ['Broza del Canadá', 'peste de agua']],
         'Elodea nuttallii' => ['common' => ['Broza del Canadá', 'peste de agua']],
         'Fallopia baldschuanica' => ['common' => ['Viña del Tíbet'], 'synonyms' => ['Reynoutria baldschuanica']],
         'Hedychium gardnerianum' => ['common' => ['Jengibre blanco']],
-        'Helianthus tuberosus' => ['common' => ['Pataca', 'tupinabo']],
+        'Helianthus tuberosus' => ['common' => ['Pataca', 'tupinambo']],
         'Heracleum mantegazzianum' => ['common' => ['Perejil gigante']],
         'Hydrocharis' => ['common' => ['Cuchara', 'trébol de agua', 'lenteja de agua'], 'exceptions' => ['Hydrocharis morsus-ranae']],
         'Hydrocotyle ranunculoides' => ['common' => ['Redondita de agua']],

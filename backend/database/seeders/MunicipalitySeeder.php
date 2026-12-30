@@ -4,29 +4,27 @@ namespace Database\Seeders;
 
 use App\Models\Municipality;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
 
 /**
- * PROVISIONAL: solo los 45 municipios de la Región de Murcia, para poder probar
- * el registro. T13 carga el listado oficial de toda España.
+ * Los 8132 municipios de España a 1 de enero de 2026, según el INE.
  */
 class MunicipalitySeeder extends Seeder
 {
-    private const array REGION_OF_MURCIA = [
-        'Abanilla', 'Abarán', 'Águilas', 'Albudeite', 'Alcantarilla', 'Aledo',
-        'Alguazas', 'Alhama de Murcia', 'Archena', 'Beniel', 'Blanca', 'Bullas',
-        'Calasparra', 'Campos del Río', 'Caravaca de la Cruz', 'Cartagena',
-        'Cehegín', 'Ceutí', 'Cieza', 'Fortuna', 'Fuente Álamo de Murcia',
-        'Jumilla', 'La Unión', 'Las Torres de Cotillas', 'Librilla', 'Lorca',
-        'Lorquí', 'Los Alcázares', 'Mazarrón', 'Molina de Segura', 'Moratalla',
-        'Mula', 'Murcia', 'Ojós', 'Pliego', 'Puerto Lumbreras', 'Ricote',
-        'San Javier', 'San Pedro del Pinatar', 'Santomera', 'Torre-Pacheco',
-        'Totana', 'Ulea', 'Villanueva del Río Segura', 'Yecla',
-    ];
-
+    /**
+     * Se insertan en bloques: de uno en uno serían miles de consultas.
+     */
     public function run(): void
     {
-        foreach (self::REGION_OF_MURCIA as $name) {
-            Municipality::firstOrCreate(['name' => $name, 'province' => 'Murcia']);
-        }
+        File::lines(database_path('data/municipalities.csv'))
+            ->filter()
+            ->map(function (string $line): array {
+                [$name, $province] = explode(';', $line);
+
+                // upsert() no pasa por el modelo, así que search_name se calcula aquí
+                return ['name' => $name, 'province' => $province, 'search_name' => Municipality::normalize($name)];
+            })
+            ->chunk(1000)
+            ->each(fn ($rows) => Municipality::upsert($rows->values()->all(), ['name', 'province'], ['search_name']));
     }
 }
